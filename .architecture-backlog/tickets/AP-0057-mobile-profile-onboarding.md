@@ -1,6 +1,6 @@
 # AP-0057 Support profile onboarding and language settings
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Type:** User Story
 - **Feature:** [F15 Mobile Identity and Onboarding](../features/F15-mobile-identity-and-onboarding.md)
 - **Linked Tickets:** [AP-0056](AP-0056-verified-mobile-identity.md)
@@ -14,7 +14,7 @@ As a signed-in user, complete and maintain my profile and preferred language wit
 
 ## Dependencies and boundaries
 
-Blocked until the linked prerequisite tickets provide the contracts or implemented capabilities needed by this increment.
+AP-0056 is implemented and verified under Java21/Docker. Ready for the next separately authorized increment; implementation has not started.
 The initiative [decision register](../frontend-alignment/decisions.md) also applies. References to later integration hooks do not waive their release dependency: no affected production write path is enabled before the combined invariant is verified. API names in planning are provisional until AP-0054; reuse existing domain services and completed architecture work.
 
 ## Acceptance Criteria

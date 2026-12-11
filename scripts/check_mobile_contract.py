@@ -123,7 +123,7 @@ def main():
         for method, operation in methods.items():
             count += 1
             implemented = (path, method) in {('/auth/mobile/exchange', 'post'), ('/api/v1/mobile/me', 'get')}
-            expected_status = 'IMPLEMENTED_AP0056_OPT_IN_VERIFICATION_PENDING' if implemented else 'TARGET_ONLY'
+            expected_status = 'IMPLEMENTED_AP0056_OPT_IN' if implemented else 'TARGET_ONLY'
             require(operation['x-implementation'] == expected_status, 'incorrect implementation status')
             require(bool(operation['security']), 'missing security')
             expected = set(re.findall(r'\{(\w+)\}', path))

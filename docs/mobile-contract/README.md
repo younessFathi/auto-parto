@@ -33,3 +33,5 @@ Run `python3 scripts/check_mobile_contract.py` for self-contained structural/sem
 ## AP-0056 implementation update
 
 The optional verified exchange and GET `/api/v1/mobile/me` bootstrap now have backend implementations, disabled by default. See [runtime configuration and security](../mobile-authentication.md). Other operations remain targets. Display-name/language persistence and onboarding writes belong to AP-0057. The design validator checks F14's historical runtime scope at its pinned commit rather than incorrectly forbidding all later runtime work.
+
+AP-0056 verification is complete under Java21/Docker, including4identity PostgreSQL cases,542unit/190integration tests and all coverage gates. See [pinned evidence](ap0056-verification.json). Its two opt-in endpoints are verified backend implementations; remaining workflows are still targets.

@@ -38,7 +38,7 @@ Account linking to an existing OTP or other-provider identity is intentionally u
 
 V17 expands the allowed role set only to support constrained mobile UNASSIGNED users and adds server-owned onboarding/version fields. It retains existing buyer/seller profile foreign keys, role exclusivity, audits and unique provider mappings. It forbids provider ADMIN and non-provider UNASSIGNED identities. Future AP-0057 changes to those fields must satisfy existing sensitive-update auditing.
 
-## Verification and remaining delivery gate
+## Verification
 
 Focused unit/HTTP tests cover signature/claim errors, key rotation/cooldown, revoked sessions, wrong subject, latency, metadata/role attacks, bootstrap isolation, suspension, rate limiting and safe dependency failure. PostgreSQL integration tests cover migration constraints, concurrent first login, repeat/restart identity resolution and rollback/retry. Their actual execution results and any blocked checks are recorded in AP-0056; test existence is not a passing integration claim.
 
@@ -49,3 +49,13 @@ JAVA_TOOL_OPTIONS='-javaagent:/absolute/path/to/mockito-core-5.14.2.jar' ./mvnw 
 ```
 
 Use the supported Java 21 toolchain for normal runtime delivery and responsive Docker for `./mvnw -B verify`. No tenant credentials, real sign-in, provider quota or live mobile device integration was exercised by local mocks. This backend increment does not complete F15 or frontend cutover.
+
+### Completed Java21/Docker verification (2026-12-11)
+
+AP-0056 is verified: clean unit run542tests and clean full verification542unit/190integration tests, zero failures/errors, packaging/coverage gates passed. One pre-existing disabled placeholder-resolution context test is skipped in each suite; the related canonical JWT configuration-guard unit test passes. No AP-0056 scenario is skipped. See [pinned results](mobile-contract/ap0056-verification.json).
+
+The opt-in startup regression exposed ambiguous application/audit DatabaseClient injection. Explicitly selecting `databaseClient` fixes it and prevents identities from being wired to the separate audit database. Schema assertions now include migration17 and its bootstrap/provider constraints and existing provider uniqueness index.
+
+Docker could answer daemon queries while container exec/health checks stalled. The supported `docker desktop restart --detach --timeout 30` recovered it; a fresh disposable container started normally and its clock matched the host. Only the interrupted test project's resources were cleaned; no factory reset, broad prune or permanent daemon/power-setting change was used. A clean build regenerated coverage data after the interrupted run. The precise daemon-stall root cause was not established; full container/deployment verification passed after recovery.
+
+Verification used a checksum-verified temporary Temurin21 distribution, without replacing the system JDK. No real Clerk tenant, production deployment or mobile cutover is implied. The feature remains disabled by default; F15 continues with AP-0057/AP-0058.

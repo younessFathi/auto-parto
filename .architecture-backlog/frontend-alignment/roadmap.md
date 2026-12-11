@@ -23,8 +23,8 @@ This is an ordering example, not an instruction to batch all tickets into one ch
 | --- | --- | --- |
 | [AP-0054 Define the mobile workflow and policy contract](../tickets/AP-0054-mobile-workflow-contract.md) | Done | None |
 | [AP-0055 Establish the integration baseline and reuse delivered work](../tickets/AP-0055-mobile-integration-baseline.md) | Done | None |
-| [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md) | In Progress | AP-0054, AP-0055 |
-| [AP-0057 Support profile onboarding and language settings](../tickets/AP-0057-mobile-profile-onboarding.md) | Blocked | AP-0056 |
+| [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md) | Done | AP-0054, AP-0055 |
+| [AP-0057 Support profile onboarding and language settings](../tickets/AP-0057-mobile-profile-onboarding.md) | Ready | AP-0056 |
 | [AP-0058 Support seller store setup and public store views](../tickets/AP-0058-mobile-seller-store.md) | Blocked | AP-0057 |
 | [AP-0059 Align request creation, detail and editing](../tickets/AP-0059-mobile-request-authoring.md) | Blocked | AP-0054, AP-0056, AP-0068, AP-0071 |
 | [AP-0060 Provide seller request discovery and screen projections](../tickets/AP-0060-mobile-request-discovery.md) | Blocked | AP-0059 |

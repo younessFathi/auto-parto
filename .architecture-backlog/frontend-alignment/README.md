@@ -3,7 +3,7 @@
 - **Created:** 2026-12-11
 - **Mission:** Make the Java backend support the existing React Native user journeys, then connect the mobile client to it.
 - **Authorization:** User explicitly requested a new backlog and feature/task creation. This delivery creates planning artifacts; no runtime implementation, repository cutover, real money operation or deployment has started.
-- **Progress:** 10 features; 32 tasks; AP-0054/AP-0055 Done (2/32 tasks); runtime parity not implemented. AP-0056 is In Progress (backend implementation; PostgreSQL verification pending); other tasks retain prerequisite/policy gates. F14 is Done; F15 is In Progress; other feature indexes remain Proposed.
+- **Progress:** 10 features; 32 tasks; AP-0054/AP-0055/AP-0056 Done (3/32 tasks); runtime parity not implemented. AP-0057 is Ready; other tasks retain prerequisite/policy gates. F14 is Done; F15 is In Progress; other feature indexes remain Proposed.
 
 ## Architecture and scope
 
@@ -55,4 +55,4 @@ F14 execution began on 2026-12-11 at the user's request, with one direct-agent c
 
 F14 is complete as a design/baseline feature. [Baseline evidence](../../docs/mobile-contract/baseline.md) identifies the exact integration base and unmerged dependencies. The two F14 commits await the user's review; no later runtime feature has started.
 
-AP-0056 now supplies opt-in exchange/bootstrap implementations. See its ticket for unit evidence and the Docker/Java21 integration gate. Mobile cutover and later onboarding/store tasks are not implemented by this increment.
+AP-0056 now supplies opt-in exchange/bootstrap implementations. Its ticket and pinned evidence record passing Java21 unit/integration/coverage verification. Mobile cutover and later onboarding/store tasks are not implemented by this increment.
