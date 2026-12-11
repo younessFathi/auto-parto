@@ -1,0 +1,123 @@
+{
+  "checkedOn": "2026-12-11",
+  "status": "DESIGN_BASELINE_NOT_RUNTIME_CERTIFICATION",
+  "backendMain": "207009345d13dc7048b7b7cb9788686458138fa8",
+  "backendMainTree": "2e03cec8b074d69bc207638a7cb9a6dd8ff57949",
+  "sourceRemoteName": "github",
+  "refresh": "git fetch github main completed successfully; FETCH_HEAD and github/main matched",
+  "branch": "codex/f14-mobile-contract-foundation",
+  "contractCommit": "8fe6841d85c89f88528516acb2e83b0ffbcdd50c",
+  "mobileRevision": "79b8e5e21a270057f0be81a9587eab858c532bbc",
+  "runtimeFilesUnchanged": true,
+  "runtimeScope": [
+    "src",
+    "pom.xml",
+    "Dockerfile",
+    "docker-compose.yml",
+    ".github"
+  ],
+  "sourceEvidence": [
+    {
+      "path": "src/main/java/auto/parto/api/WalletFundingController.java",
+      "sha256": "7dadd6f5ea2dbb513c6f4a1a18bcfa60cb3ce7bb6f47a79c9d64a7f02945050f"
+    },
+    {
+      "path": "src/main/java/auto/parto/service/WalletFundingService.java",
+      "sha256": "6ad847d09a2529697a4285b2f210d7b34a8b9c2cd36bde7e1d13f375b3d31ab9"
+    },
+    {
+      "path": "src/main/java/auto/parto/api/SellerController.java",
+      "sha256": "7021bd80f6ed958a901011ef4137abc8d3b710b183401a5c3917071854143e1f"
+    },
+    {
+      "path": "src/main/java/auto/parto/service/PostgresqlOfferService.java",
+      "sha256": "404effed600092c017810e4cf9ba2aa06101eef892729bb9fd123dd021611f0b"
+    },
+    {
+      "path": "src/main/java/auto/parto/persistence/R2dbcOfferRepository.java",
+      "sha256": "7f9f53220cfcc3418f0d0adbbe68f6911442d6c3903f77aa54675dbf67551efc"
+    },
+    {
+      "path": "src/main/java/auto/parto/dto/OfferResponse.java",
+      "sha256": "874720e05f25ad862ba587074817f57445ec05c21e4fbf42198eabc4b4488dce"
+    },
+    {
+      "path": "src/main/java/auto/parto/service/notification/NotificationPreferenceFilter.java",
+      "sha256": "cec8ab78108100bb1dffe744f5ef3b3131c937b6a3f2c07e806bf10d32a1263c"
+    },
+    {
+      "path": "src/main/java/auto/parto/config/SecurityConfig.java",
+      "sha256": "d2668549fa0973be3ee817959c6686458a2a0ce0410d371c8774a1bb9793db06"
+    },
+    {
+      "path": "src/main/java/auto/parto/dto/ApiErrorResponse.java",
+      "sha256": "bb072e78966b3aad225bb2136561a11e63b22c835050e98642aa4a8aa22e55f9"
+    },
+    {
+      "path": "docs/canonical-authentication.md",
+      "sha256": "45d964257d402261a21c21da019177e4d8bcaae5ac199c6a5c9872922c63074a"
+    },
+    {
+      "path": "docs/api-error-contract.md",
+      "sha256": "a52989e7c0f2d00108df58fb66913454b5e96c832dcc16f9b8afcca28dbd43e8"
+    },
+    {
+      "path": "docs/api-openapi-domain-design.md",
+      "sha256": "13f1208b3011fa87f6c2103debd14e02b1f7e5fdc370e47e4d6b7a4510204da9"
+    }
+  ],
+  "otherWork": [
+    {
+      "work": "AP-0025 shared-error follow-up",
+      "candidate": "49dbab34ea13c6a922a4cffe40d22e3441beed3a",
+      "includedInBase": false,
+      "policy": "Do not cherry-pick or claim completed merely from branch/status; integrate only after its delivery evidence is re-established."
+    },
+    {
+      "work": "AP-0025 repair / AP-0023 worktree base",
+      "candidate": "f32ba198fffe8877af08e87d559b0ff8103d65fe",
+      "includedInBase": false,
+      "policy": "Do not cherry-pick or claim completed merely from branch/status; integrate only after its delivery evidence is re-established."
+    },
+    {
+      "work": "AP-0048 preparation / AP-0049 accepted design",
+      "candidate": "fdc02f95de5b2fb65b2f2db147ee2a03105897d2",
+      "includedInBase": false,
+      "policy": "Do not cherry-pick or claim completed merely from branch/status; integrate only after its delivery evidence is re-established."
+    }
+  ],
+  "historicalEvidence": {
+    "f13ImplementationCandidate": "2037a5335d27f4fb2c9816b8e4b0f8d82d768afa",
+    "sameTreeAsMain": true,
+    "mergeCommit": "207009345d13dc7048b7b7cb9788686458138fa8",
+    "provenance": "Git history plus original-checkout local 2026-11-28 F13 completion-evidence record. Original Maven/CI logs not rerun or revalidated in F14.",
+    "freshRuntimeTestsRun": false
+  },
+  "environment": {
+    "requiredJava": "21",
+    "observedHostJava": "23.0.1; only installed JVM reported by java_home -V",
+    "docker": "CLI installed; daemon-version probe did not complete and was interrupted (130); no fresh container readiness claim",
+    "requiredServices": [
+      "application PostgreSQL",
+      "separate audit PostgreSQL",
+      "Redis",
+      "storage behind FileStorage/SeaweedFS",
+      "configured identity and push providers for later live integration"
+    ],
+    "mobileScripts": [
+      "dev",
+      "build:web",
+      "lint",
+      "android",
+      "ios"
+    ],
+    "mobileRuntimeTestsRun": false,
+    "secretsRead": false
+  },
+  "publication": {
+    "pushed": false,
+    "pullRequestCreated": false,
+    "ciRunForFeature": false,
+    "specialistDelegation": "Explicitly waived by user for F14; human commit-by-commit review requested."
+  }
+}

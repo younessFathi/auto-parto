@@ -1,6 +1,6 @@
 # AP-0056 Connect mobile sign-in to canonical backend identity
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Type:** User Story
 - **Feature:** [F15 Mobile Identity and Onboarding](../features/F15-mobile-identity-and-onboarding.md)
 - **Linked Tickets:** [AP-0054](AP-0054-mobile-workflow-contract.md), [AP-0055](AP-0055-mobile-integration-baseline.md)
@@ -14,7 +14,7 @@ As a mobile buyer or seller, sign in through the existing user journey and recei
 
 ## Dependencies and boundaries
 
-Blocked until the linked prerequisite tickets provide the contracts or implemented capabilities needed by this increment.
+AP-0054 and AP-0055 are complete. Ready for the next implementation increment after the requested human review of F14; no implementation has started.
 The initiative [decision register](../frontend-alignment/decisions.md) also applies. References to later integration hooks do not waive their release dependency: no affected production write path is enabled before the combined invariant is verified. API names in planning are provisional until AP-0054; reuse existing domain services and completed architecture work.
 
 ## Acceptance Criteria

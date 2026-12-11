@@ -14,7 +14,7 @@ As a seller, see available versus reserved funds and reserve the commission requ
 
 ## Dependencies and boundaries
 
-Blocked until the linked prerequisite tickets provide the contracts or implemented capabilities needed by this increment.
+AP-0054/AP-0055 are complete. D05 maximum-wallet/funding-cap semantics still affect the wallet write invariant; keep this ticket Blocked until that policy is resolved.
 The initiative [decision register](../frontend-alignment/decisions.md) also applies. References to later integration hooks do not waive their release dependency: no affected production write path is enabled before the combined invariant is verified. API names in planning are provisional until AP-0054; reuse existing domain services and completed architecture work.
 
 ## Acceptance Criteria

@@ -9,6 +9,7 @@
 - [OpenAPI 3.1 design](openapi.json): 55 target HTTP operations (accept/reject share one status operation; provider exchange is additional) and concrete request/response schemas. This standalone document is not served by Spring or claimed to match live Swagger.
 - [Workflow and policy contract](workflows.md): identity, roles, state transitions, side effects, exact money, quotas, notifications, retention and recovery.
 - [DTO mapping and UI behavior](mapping.md): source-to-target field conversion, visibility, errors and non-Convex interactions.
+- [Integration baseline](baseline.md): refreshed main/mobile revisions, reusable F13 capabilities, unmerged dependencies and runtime verification prerequisites.
 - [Decision register](../../.architecture-backlog/frontend-alignment/decisions.md): recommendations and unresolved product choices with blocked implementation owners.
 
 The proposed `/api/v1/mobile` namespace is an additive client facade: projections compose the existing domain services, and commands delegate to the same transaction/ownership rules. It does not create a second offer, wallet or identity implementation. Existing `/api/v1/part-requests`, offers, listing, wallet and notification APIs remain compatible. The facade makes the target explicit without falsely presenting today's DTOs as mobile-ready. Names are now specified for implementation; later changes require updating this contract and its consumer tests together.

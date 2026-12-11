@@ -1,12 +1,12 @@
 # AP-0055 Establish the integration baseline and reuse delivered work
 
-- **Status:** Ready
+- **Status:** Done
 - **Type:** Technical Enhancement
 - **Feature:** [F14 Mobile Contract Foundation](../features/F14-mobile-contract-foundation.md)
 - **Linked Tickets:** None
 - **Source:** User-authorized frontend-alignment backlog (2026-12-11); mobile `79b8e5e`: `backend git history and handover.md; cached github/main 2070093`; [initiative](../frontend-alignment/README.md).
 - **Priority:** P0 — foundation
-- **Implementation:** Not started. Cross-repository mobile edits require the mobile repository's own contribution rules and write authorization/environment.
+- **Implementation:** Baseline recorded and validated; isolated branch created from refreshed main. Direct single-agent delivery requested by user on 2026-12-11.
 
 ## Description
 
@@ -33,3 +33,10 @@ The initiative [decision register](../frontend-alignment/decisions.md) also appl
 ## Definition of Done
 
 The complete ticket is implemented; every acceptance criterion is satisfied; every executable test scenario is automated and passing; relevant migrations, indexes, configuration, observability and documentation are included; and the full applicable test and verification suites pass. Design-only AP-0054/AP-0055 require validated documentation and dependency evidence rather than invented runtime tests. No criterion or scenario may be silently deferred or weakened. Runtime delivery uses the coder/reviewer/DevOps workflow and exact-candidate approval gates. Ticket creation is not a claim of implementation, verification, publication or deployment.
+
+## Completion evidence (2026-12-11)
+
+- [Baseline report](../../docs/mobile-contract/baseline.md) and [pinned evidence](../../docs/mobile-contract/baseline.json) record successful main refresh, exact revisions, branch isolation, F13 reuse, separate AP-0025/AP-0023/AP-0048 work and Java/Docker/mobile requirements.
+- Validator passed baseline ancestry, evidence hashes, separate-candidate inclusion and unchanged runtime paths, as well as the pinned mobile contract checks. Markdown links and whitespace passed.
+- No Java/mobile runtime suites or fresh CI claimed for design-only work. Docker readiness is unverified and host Java is 23; later runtime verification requires the documented toolchain. No push, merge or deployment.
+- AP-0054 committed separately as 8fe6841; this task is the following commit for human review.

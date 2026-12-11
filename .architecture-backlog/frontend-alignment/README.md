@@ -3,7 +3,7 @@
 - **Created:** 2026-12-11
 - **Mission:** Make the Java backend support the existing React Native user journeys, then connect the mobile client to it.
 - **Authorization:** User explicitly requested a new backlog and feature/task creation. This delivery creates planning artifacts; no runtime implementation, repository cutover, real money operation or deployment has started.
-- **Progress:** 10 features; 32 tasks; AP-0054 design Done, AP-0055 Ready; runtime parity not implemented. AP-0056–AP-0085 are Blocked by recorded prerequisites. F14 is In Progress; other feature indexes are Proposed.
+- **Progress:** 10 features; 32 tasks; AP-0054/AP-0055 Done (2/32 tasks); runtime parity not implemented. AP-0056 is Ready for the next increment; other tasks retain prerequisite/policy gates. F14 is Done; other feature indexes remain Proposed.
 
 ## Architecture and scope
 
@@ -52,3 +52,5 @@ Full alignment is complete only when all 32 tasks meet their criteria, every act
 This backlog is the repository-local plan. No GitHub issues, implementation approvals, successful tests, PRs or deployments are implied by its creation.
 
 F14 execution began on 2026-12-11 at the user's request, with one direct-agent commit per task and no coder/reviewer/DevOps delegation. See the [AP-0054 contract](../../docs/mobile-contract/README.md).
+
+F14 is complete as a design/baseline feature. [Baseline evidence](../../docs/mobile-contract/baseline.md) identifies the exact integration base and unmerged dependencies. The two F14 commits await the user's review; no later runtime feature has started.

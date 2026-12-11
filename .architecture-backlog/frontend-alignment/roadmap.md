@@ -2,7 +2,7 @@
 
 ## Milestones
 
-1. **M0: contract and baseline** — AP-0054/AP-0055. Confirm current source, states, policy choices, operation inventory and implementation branch. AP-0054 design is Done; AP-0055 remains Ready.
+1. **M0: contract and baseline** — AP-0054/AP-0055. Confirm current source, states, policy choices, operation inventory and implementation branch. AP-0054 and AP-0055 are Done; F14 contract/baseline delivery is complete.
 2. **M1: identity, profiles and media foundation** — AP-0056–AP-0058, AP-0071/AP-0072 and AP-0081 after their prerequisites. Prove Google sign-in, canonical bootstrap and owned storage before wiring screens.
 3. **M2: financial prerequisites** — AP-0066–AP-0068. Define holds, exact settlement hooks and quotas before enabling request/offer write paths that consume them. AP-0069/AP-0070 complete the funding journeys when media/identity are available.
 4. **M3: core marketplace journey** — AP-0059–AP-0065 with shared reservation/settlement hooks. Prove two sellers competing, buyer acceptance and both confirmations; cancellation/rejection must release holds consistently.
@@ -22,8 +22,8 @@ This is an ordering example, not an instruction to batch all tickets into one ch
 | Task | Initial state | Prerequisites |
 | --- | --- | --- |
 | [AP-0054 Define the mobile workflow and policy contract](../tickets/AP-0054-mobile-workflow-contract.md) | Done | None |
-| [AP-0055 Establish the integration baseline and reuse delivered work](../tickets/AP-0055-mobile-integration-baseline.md) | Ready | None |
-| [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md) | Blocked | AP-0054, AP-0055 |
+| [AP-0055 Establish the integration baseline and reuse delivered work](../tickets/AP-0055-mobile-integration-baseline.md) | Done | None |
+| [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md) | Ready | AP-0054, AP-0055 |
 | [AP-0057 Support profile onboarding and language settings](../tickets/AP-0057-mobile-profile-onboarding.md) | Blocked | AP-0056 |
 | [AP-0058 Support seller store setup and public store views](../tickets/AP-0058-mobile-seller-store.md) | Blocked | AP-0057 |
 | [AP-0059 Align request creation, detail and editing](../tickets/AP-0059-mobile-request-authoring.md) | Blocked | AP-0054, AP-0056, AP-0068, AP-0071 |
@@ -33,7 +33,7 @@ This is an ordering example, not an instruction to batch all tickets into one ch
 | [AP-0063 Align buyer decisions and competing-offer outcomes](../tickets/AP-0063-mobile-offer-decisions.md) | Blocked | AP-0055, AP-0062, AP-0067 |
 | [AP-0064 Implement buyer and seller fulfillment confirmation](../tickets/AP-0064-mobile-dual-confirmation.md) | Blocked | AP-0063, AP-0067 |
 | [AP-0065 Provide truthful tracking, history and dashboard counts](../tickets/AP-0065-mobile-tracking-history.md) | Blocked | AP-0060, AP-0062, AP-0064 |
-| [AP-0066 Reserve and adjust seller commission safely](../tickets/AP-0066-mobile-commission-reservations.md) | Blocked | AP-0054, AP-0055 |
+| [AP-0066 Reserve and adjust seller commission safely](../tickets/AP-0066-mobile-commission-reservations.md) | Blocked | AP-0054, AP-0055; D05 cap policy |
 | [AP-0067 Release and capture commission through lifecycle events](../tickets/AP-0067-mobile-commission-settlement.md) | Blocked | AP-0066 |
 | [AP-0068 Implement welcome credit and daily activity limits](../tickets/AP-0068-mobile-credits-and-quotas.md) | Blocked | AP-0054, AP-0056, AP-0066 |
 | [AP-0069 Support bank/manual top-up submission and status](../tickets/AP-0069-mobile-bank-topups.md) | Blocked | AP-0055, AP-0056, AP-0066, AP-0071 |

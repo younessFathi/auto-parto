@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the AP-0054 design artifacts. Does not test a running backend."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -160,6 +161,26 @@ def main():
             observed = re.sub(r'\s+', ' ', segment[segment.find('args:'):segment.find('handler:')].strip())
             require(observed == row['sourceArguments'], 'source input drift')
         require(found_routes == {r['file']: r['calls'] for r in routes['routes']}, 'route coverage drift')
+    baseline_file = DOC / 'baseline.json'
+    if baseline_file.exists():
+        baseline = read('baseline.json')
+        base = baseline['backendMain']
+        require(subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', base, 'HEAD'], capture_output=True).returncode == 0, 'feature not based on selected main')
+        for evidence in baseline['sourceEvidence']:
+            data = subprocess.check_output(['git', '-C', str(ROOT), 'show', base + ':' + evidence['path']])
+            require(hashlib.sha256(data).hexdigest() == evidence['sha256'], 'baseline source hash mismatch')
+        changed = subprocess.check_output(['git', '-C', str(ROOT), 'diff', base, '--name-only', '--', *baseline['runtimeScope']], text=True)
+        require(not changed.strip(), 'runtime changed in design-only feature')
+        unavailable = 0
+        for work in baseline['otherWork']:
+            result = subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', work['candidate'], base], capture_output=True)
+            if result.returncode not in (0, 1):
+                unavailable += 1
+                print('LIMIT: separate historical candidate object unavailable locally:', work['candidate'])
+                continue
+            require((result.returncode == 0) == work['includedInBase'], 'dependency ancestry mismatch')
+        require(baseline['mobileRevision'] == inventory['sourceRevision'], 'baseline/inventory mobile mismatch')
+        print(f'PASS: baseline ancestry, source hashes and unchanged runtime scope; historical ancestry checks unavailable: {unavailable}.')
     print(f'PASS: {len(ops)} active operations, {len(routes["routes"])} route/layout modules, {count} HTTP targets; schema references, authority, fixtures and lifecycle invariants checked.')
     print('Design-artifact validation only; not a full OpenAPI meta-schema validator or runtime verification.')
 
