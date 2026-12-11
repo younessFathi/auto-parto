@@ -16,6 +16,7 @@ class ControllerAuthorizationConventionTest {
 
     private static final List<Class<?>> CONTROLLERS = List.of(
             auto.parto.api.BuyerController.class,
+            auto.parto.api.MobileAuthController.class,
             auto.parto.api.BuyerProfileController.class,
             auto.parto.api.FcmNotificationController.class,
             auto.parto.api.ImageController.class,
@@ -36,6 +37,8 @@ class ControllerAuthorizationConventionTest {
         CONTROLLERS.forEach(controller ->
                 java.util.Arrays.stream(controller.getDeclaredMethods())
                         .filter(ControllerAuthorizationConventionTest::isMappedEndpoint)
+                        .filter(method -> !(method.getDeclaringClass() == auto.parto.api.MobileAuthController.class
+                                && method.getName().equals("exchange")))
                         .forEach(method -> assertThat(method.isAnnotationPresent(PreAuthorize.class))
                                 .as("%s.%s", controller.getSimpleName(), method.getName())
                                 .isTrue()));

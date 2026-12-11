@@ -153,3 +153,9 @@ Offer decisions follow recipient consent: buyers decide seller-created request o
 Notification delivery checks current channel **and** category preferences, including queued SSE, replay and every FCM retry. Push controls both SSE and device notifications; SMS/marketing default off. Opt-outs are SUPPRESSED, lookup failures retry boundedly, and authentication OTP is independent. See [delivery consent and recovery](docs/technical-workflows.md#notification-delivery-consent-and-recovery-ap-0053).
 
 Accepted offers atomically reserve the listing or close the request, reject competing pending offers, and record updates for both participants. `acceptancePublicId` identifies the completed database journey; delivery follows current preferences and may remain pending. No wallet funds move. See [offer decisions and recovery](docs/api-offers.md).
+
+## Mobile frontend alignment
+
+The [mobile workflow contract](docs/mobile-contract/README.md) defines the target Java-backed `vpFinder-Mobile` journeys and their DTOs. It is a design artifact; new mobile APIs are not implemented by it. Follow the [alignment backlog](.architecture-backlog/frontend-alignment/README.md) for task dependencies and delivery status.
+
+AP-0056 adds an opt-in [verified mobile identity exchange](docs/mobile-authentication.md), disabled by default. It retains the existing JWT signer and OTP/admin flows; profile/store onboarding and client cutover remain later tasks. See the ticket for verification limits before enabling it.

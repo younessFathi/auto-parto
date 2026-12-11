@@ -1,0 +1,70 @@
+{
+  "checkedOn": "2026-12-11",
+  "status": "PASSED",
+  "branch": "codex/f14-mobile-contract-foundation",
+  "implementationFixCommit": "b0a214bc01de46cde0bbec08c9cbe19522cf6c48",
+  "migrationTestFixCommit": "c47d46b6860af61a80a84c7ed132386567fbd520",
+  "sourceMatchesVerifiedBuild": true,
+  "toolchain": {
+    "java": "Temurin21.0.13.1+2",
+    "temporaryOnly": true,
+    "packageSha256": "1b5eff1741bb83d32e2e19aade71452bb42e40f047c01d3e178d438304c9a26d",
+    "packageUrl": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_mac_hotspot_21.0.13.1_2.tar.gz",
+    "mockitoStartupAgent": "existing5.14.2dependency;JaCoCo retained"
+  },
+  "docker": {
+    "engine": "28.1.1",
+    "desktop": "4.41.2",
+    "context": "desktop-linux",
+    "recovery": "Supported DockerDesktop restart after runtime exec stalled; no factory reset or broad prune",
+    "cleanup": "Only interrupted verification project containers/volumes removed",
+    "clockProbe": "fresh disposable container within0.3seconds of host",
+    "rootCause": "Not conclusively determined; restart restored runtime exec and full verification passed"
+  },
+  "verification": {
+    "cleanUnitCommand": "./mvnw -B clean test",
+    "cleanFullCommand": "./mvnw -B clean verify",
+    "unit": {
+      "tests": 542,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "integration": {
+      "tests": 190,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "coverageGate": "PASSED, thresholds unchanged",
+    "packaging": "PASSED",
+    "mobileIdentityPostgresqlCases": 4,
+    "schemaAndIdentityFocusedCases": 5,
+    "optInDualDatabaseRegressionCases": 1,
+    "finalLog": "/private/tmp/ap0056-java21-clean-verify-final.log",
+    "finalLogSha256": "092c62446fc905bf964abb1203964be1724b874db73f057063b9444defdae9cf"
+  },
+  "skipDisposition": {
+    "cases": {
+      "surefire": [
+        "auto.parto.utils.JwtTokenGeneratorIntegrationTest.contextFailsWhenJwtSecretIsUnresolvedPlaceholder"
+      ],
+      "failsafe": [
+        "auto.parto.utils.JwtTokenGeneratorIntegrationTest.contextFailsWhenJwtSecretIsUnresolvedPlaceholder"
+      ]
+    },
+    "preExisting": true,
+    "relatedConfigurationGuardPassed": [
+      "failsWhenSecretKeyIsUnresolvedPlaceholder"
+    ],
+    "newAP0056ScenariosSkipped": 0,
+    "limitation": "Existing disabled Spring placeholder-resolution context case remains unchanged; unit configuration guard passes."
+  },
+  "scope": {
+    "featureEnabledByDefault": false,
+    "liveClerkTenantTested": false,
+    "mobileClientChanged": false,
+    "specialistsUsed": false,
+    "pushOrDeploy": false
+  }
+}

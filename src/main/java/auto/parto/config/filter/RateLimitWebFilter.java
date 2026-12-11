@@ -47,6 +47,11 @@ public class RateLimitWebFilter implements WebFilter {
     }
 
     private String getClientIp(ServerWebExchange exchange) {
+        // This public exchange does not trust caller-supplied forwarding headers as a rate-limit identity.
+        if ("/auth/mobile/exchange".equals(exchange.getRequest().getPath().value())) {
+            return exchange.getRequest().getRemoteAddress() == null ? "unknown"
+                    : exchange.getRequest().getRemoteAddress().getAddress().getHostAddress();
+        }
         String xForwardedFor = exchange.getRequest().getHeaders().getFirst("X-Forwarded-For");
         if (xForwardedFor != null && !xForwardedFor.isBlank()) {
             return xForwardedFor.split(",")[0].trim();

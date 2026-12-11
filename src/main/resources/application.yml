@@ -41,6 +41,15 @@ spring:
       time-to-live: 600000 # 10 minutes
 auth:
   provider: otp
+  mobile:
+    enabled: ${MOBILE_AUTH_ENABLED:false}
+    issuer: ${MOBILE_CLERK_ISSUER:}
+    audience: ${MOBILE_CLERK_AUDIENCE:auto-parto}
+    secret-key: ${MOBILE_CLERK_SECRET_KEY:}
+    key-cache-ttl: 5m
+    refresh-cooldown: 5s
+    timeout: 3s
+    session-ttl: 5m
   google:
     enabled: false
   clerk:
