@@ -1,0 +1,177 @@
+{
+  "schemaCases": [
+    {
+      "name": "exact MAD amount",
+      "schema": "Money",
+      "value": {
+        "amountMinor": "10000",
+        "currency": "MAD"
+      },
+      "valid": true
+    },
+    {
+      "name": "no binary float amount",
+      "schema": "Money",
+      "value": {
+        "amountMinor": 100.0,
+        "currency": "MAD"
+      },
+      "valid": false
+    },
+    {
+      "name": "no fractional minor units",
+      "schema": "Money",
+      "value": {
+        "amountMinor": "100.1",
+        "currency": "MAD"
+      },
+      "valid": false
+    },
+    {
+      "name": "int64 maximum",
+      "schema": "Money",
+      "value": {
+        "amountMinor": "9223372036854775807",
+        "currency": "MAD"
+      },
+      "valid": true
+    },
+    {
+      "name": "overflow rejected",
+      "schema": "Money",
+      "value": {
+        "amountMinor": "9223372036854775808",
+        "currency": "MAD"
+      },
+      "valid": false
+    },
+    {
+      "name": "no negative input",
+      "schema": "Money",
+      "value": {
+        "amountMinor": "-1",
+        "currency": "MAD"
+      },
+      "valid": false
+    },
+    {
+      "name": "foreign actor rejected in writable profile",
+      "schema": "ProfileWrite",
+      "value": {
+        "displayName": "Synthetic buyer",
+        "expectedVersion": 0,
+        "userId": "other"
+      },
+      "valid": false
+    },
+    {
+      "name": "no admin onboarding",
+      "schema": "ProfileWrite",
+      "value": {
+        "displayName": "Synthetic user",
+        "expectedVersion": 0,
+        "onboardingRole": "ADMIN"
+      },
+      "valid": false
+    },
+    {
+      "name": "vehicle and both conditions without category",
+      "schema": "RequestWrite",
+      "value": {
+        "name": "Synthetic part",
+        "description": "Synthetic request",
+        "vehicle": {
+          "make": "Test",
+          "model": "Test",
+          "year": 2020
+        },
+        "conditionIntent": "NEW_OR_USED",
+        "filePublicIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "name": "stale-style missing decision version",
+      "schema": "DecisionWrite",
+      "value": {
+        "status": "ACCEPTED"
+      },
+      "valid": false
+    },
+    {
+      "name": "versioned recipient decision",
+      "schema": "DecisionWrite",
+      "value": {
+        "status": "ACCEPTED",
+        "expectedVersion": 4
+      },
+      "valid": true
+    },
+    {
+      "name": "invalid review rating",
+      "schema": "ReviewWrite",
+      "value": {
+        "rating": 6
+      },
+      "valid": false
+    }
+  ],
+  "commissionCases": [
+    {
+      "amountMinor": "100",
+      "commissionMinor": "5"
+    },
+    {
+      "amountMinor": "10",
+      "commissionMinor": "1"
+    },
+    {
+      "amountMinor": "9",
+      "commissionMinor": "0"
+    },
+    {
+      "amountMinor": "10000",
+      "commissionMinor": "500"
+    },
+    {
+      "amountMinor": "9223372036854775807",
+      "commissionMinor": "461168601842738790"
+    }
+  ],
+  "lifecycleCases": [
+    {
+      "allocationStatus": "CLOSED",
+      "discoverable": false,
+      "buyerConfirmed": false,
+      "sellerConfirmed": false,
+      "completed": false,
+      "captured": false
+    },
+    {
+      "allocationStatus": "CLOSED",
+      "discoverable": false,
+      "buyerConfirmed": true,
+      "sellerConfirmed": false,
+      "completed": false,
+      "captured": false
+    },
+    {
+      "allocationStatus": "CLOSED",
+      "discoverable": false,
+      "buyerConfirmed": false,
+      "sellerConfirmed": true,
+      "completed": false,
+      "captured": false
+    },
+    {
+      "allocationStatus": "CLOSED",
+      "discoverable": false,
+      "buyerConfirmed": true,
+      "sellerConfirmed": true,
+      "completed": true,
+      "captured": true
+    }
+  ]
+}
