@@ -5,6 +5,7 @@ import auto.parto.utils.JwtTokenGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.netty.channel.ChannelOption;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,7 +39,8 @@ public class MobileAuthConfiguration {
     }
 
     @Bean
-    MobileIdentityRepository mobileIdentityRepository(DatabaseClient database, TransactionalOperator transactions) {
+    MobileIdentityRepository mobileIdentityRepository(@Qualifier("databaseClient") DatabaseClient database,
+                                                       TransactionalOperator transactions) {
         return new MobileIdentityRepository(database, transactions);
     }
 
