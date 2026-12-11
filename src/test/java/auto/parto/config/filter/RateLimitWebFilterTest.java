@@ -89,6 +89,17 @@ class RateLimitWebFilterTest {
     }
 
     @Test
+    void mobileExchangeUsesPeerAddressInsteadOfSpoofedForwardedHeader() {
+        var exchange = MockServerWebExchange.from(MockServerHttpRequest.post("/auth/mobile/exchange")
+                .remoteAddress(new InetSocketAddress("192.0.2.10", 8080))
+                .header("X-Forwarded-For", "192.0.2.99").build());
+        when(rateLimitService.isAllowed(eq("192.0.2.10"), anyInt(), any(Duration.class))).thenReturn(Mono.just(true));
+        when(chain.filter(exchange)).thenReturn(Mono.empty());
+        new RateLimitWebFilter(rateLimitService, errorResponseWriter).filter(exchange, chain).block();
+        verify(rateLimitService).isAllowed(eq("192.0.2.10"), eq(5), eq(Duration.ofMinutes(1)));
+    }
+
+    @Test
     void filter_allowsAuthPaths() {
         RateLimitWebFilter filter = new RateLimitWebFilter(rateLimitService, errorResponseWriter);
         

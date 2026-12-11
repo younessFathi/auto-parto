@@ -1,6 +1,6 @@
 # Canonical Authentication
 
-The current authentication profile uses email OTP as the only enabled credential flow:
+Email OTP remains the default credential flow:
 
 ```text
 email OTP
@@ -17,7 +17,7 @@ The JWT contains the canonical identity ID, email, and one `ROLE_*` authority. A
 - `role`: the canonical application role;
 - Spring Security authorities: the corresponding `ROLE_BUYER`, `ROLE_SELLER`, or `ROLE_ADMIN` authority.
 
-Google OAuth and Clerk authentication are currently disabled because their issuer, key, claims, and persistence integrations are not complete. Their endpoints and filters are not part of the active application. They must not be enabled by adding partial configuration; a future provider must define its issuer/key configuration, claim-to-principal mapping, account lookup, role mapping, invalid-token behavior, and integration tests before becoming a profile-specific authentication model.
+Direct Google OAuth and the old Clerk configuration remain disabled. AP-0056 adds a separately opt-in [verified mobile exchange](mobile-authentication.md), disabled by default, which validates session-bound Clerk credentials and issues this same canonical application JWT. It adds constrained UNASSIGNED bootstrap principals and current provider-session/account checks for mobile tokens; ordinary OTP/admin behavior is retained. Enabling it requires explicit issuer/audience/backend-secret configuration and completed PostgreSQL verification; do not enable the old partial provider settings.
 
 Invalid, expired, malformed, or unsigned tokens are rejected with `401 Unauthorized`. Protected endpoints require the canonical principal, and method-level role checks use its authorities. Authentication and authorization remain separate: role access does not replace resource ownership checks.
 

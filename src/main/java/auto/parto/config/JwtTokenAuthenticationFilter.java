@@ -22,6 +22,7 @@ public class JwtTokenAuthenticationFilter implements WebFilter {
     private final JwtTokenGenerator jwtTokenGenerator;
     private final ApiErrorResponseWriter errorResponseWriter;
     private final int managementPort;
+    private final java.util.function.Supplier<auto.parto.security.mobile.MobileIdentityService> mobileIdentities;
 
     public JwtTokenAuthenticationFilter(JwtTokenGenerator jwtTokenGenerator, ApiErrorResponseWriter errorResponseWriter){
         this(jwtTokenGenerator, errorResponseWriter, 0);
@@ -29,6 +30,13 @@ public class JwtTokenAuthenticationFilter implements WebFilter {
 
     public JwtTokenAuthenticationFilter(JwtTokenGenerator jwtTokenGenerator, ApiErrorResponseWriter errorResponseWriter,
                                         int managementPort){
+        this(jwtTokenGenerator, errorResponseWriter, managementPort, () -> null);
+    }
+
+    public JwtTokenAuthenticationFilter(JwtTokenGenerator jwtTokenGenerator, ApiErrorResponseWriter errorResponseWriter,
+                                       int managementPort,
+                                       java.util.function.Supplier<auto.parto.security.mobile.MobileIdentityService> mobileIdentities) {
+        this.mobileIdentities = mobileIdentities;
         this.jwtTokenGenerator = jwtTokenGenerator;
         this.errorResponseWriter = errorResponseWriter;
         this.managementPort = managementPort;
@@ -53,6 +61,9 @@ public class JwtTokenAuthenticationFilter implements WebFilter {
         try {
             if (this.jwtTokenGenerator.validateToken(token)) {
                 Authentication authentication = this.jwtTokenGenerator.getAuthentication(token);
+                if (authentication.getDetails() instanceof auto.parto.security.mobile.MobileSessionDetails) {
+                    return authenticateMobile(exchange, chain, authentication);
+                }
                 log.debug("Authentication successful");
                 return chain.filter(exchange)
                         .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
@@ -64,6 +75,34 @@ public class JwtTokenAuthenticationFilter implements WebFilter {
         log.warn("Invalid or expired token for path: {}", path);
         return errorResponseWriter.write(exchange, HttpStatus.UNAUTHORIZED,
                 "AUTHENTICATION_FAILED", "Authentication failed");
+    }
+
+    private Mono<Void> authenticateMobile(ServerWebExchange exchange, WebFilterChain chain, Authentication authentication) {
+        var identities = mobileIdentities.get();
+        if (identities == null) return errorResponseWriter.write(exchange, HttpStatus.UNAUTHORIZED,
+                "AUTHENTICATION_FAILED", "Authentication failed");
+        return identities.authenticate(authentication)
+                .onErrorResume(error -> {
+                    HttpStatus status = error instanceof org.springframework.web.server.ResponseStatusException response
+                            ? HttpStatus.valueOf(response.getStatusCode().value()) : HttpStatus.SERVICE_UNAVAILABLE;
+                    String code = status == HttpStatus.UNAUTHORIZED ? "AUTHENTICATION_FAILED"
+                            : status == HttpStatus.FORBIDDEN ? "ACCESS_DENIED" : "DEPENDENCY_UNAVAILABLE";
+                    return errorResponseWriter.write(exchange, status, code,
+                            status == HttpStatus.SERVICE_UNAVAILABLE ? "Authentication temporarily unavailable" : "Authentication failed")
+                            .then(Mono.empty());
+                })
+                .flatMap(user -> {
+                    String path = exchange.getRequest().getPath().value();
+                    String method = exchange.getRequest().getMethod().name();
+                    boolean bootstrap = "GET".equals(method) && "/api/v1/mobile/me".equals(path);
+                    boolean onboarding = "PATCH".equals(method) && "/api/v1/mobile/me/profile".equals(path)
+                            || "PUT".equals(method) && "/api/v1/mobile/me/store".equals(path);
+                    if ((!"ACTIVE".equals(user.status()) && !bootstrap)
+                            || ((!user.onboardingCompleted() || "UNASSIGNED".equals(user.role())) && !bootstrap && !onboarding)) {
+                        return errorResponseWriter.write(exchange, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied");
+                    }
+                    return chain.filter(exchange).contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
+                });
     }
 
     private boolean isPrivateManagementMetrics(ServerWebExchange exchange, String path) {

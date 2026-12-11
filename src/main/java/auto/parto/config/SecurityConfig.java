@@ -28,7 +28,8 @@ public class SecurityConfig {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http,
                                                          JwtTokenGenerator jwtTokenGenerator,
                                                          ApiErrorResponseWriter errorResponseWriter,
-                                                         @Value("${management.server.port:0}") int managementPort) {
+                                                         @Value("${management.server.port:0}") int managementPort,
+                                                         org.springframework.beans.factory.ObjectProvider<auto.parto.security.mobile.MobileIdentityService> mobileIdentities) {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
@@ -41,7 +42,7 @@ public class SecurityConfig {
                         .pathMatchers("/.well-known/jwks.json").permitAll()
                         .anyExchange().authenticated()
                 )
-                .addFilterAt(new JwtTokenAuthenticationFilter(jwtTokenGenerator, errorResponseWriter, managementPort), SecurityWebFiltersOrder.HTTP_BASIC)
+                .addFilterAt(new JwtTokenAuthenticationFilter(jwtTokenGenerator, errorResponseWriter, managementPort, mobileIdentities::getIfAvailable), SecurityWebFiltersOrder.HTTP_BASIC)
                 .build();
     }
 

@@ -122,7 +122,9 @@ def main():
     for path, methods in spec['paths'].items():
         for method, operation in methods.items():
             count += 1
-            require(operation['x-implementation'] == 'TARGET_ONLY', 'runtime claim')
+            implemented = (path, method) in {('/auth/mobile/exchange', 'post'), ('/api/v1/mobile/me', 'get')}
+            expected_status = 'IMPLEMENTED_AP0056_OPT_IN_VERIFICATION_PENDING' if implemented else 'TARGET_ONLY'
+            require(operation['x-implementation'] == expected_status, 'incorrect implementation status')
             require(bool(operation['security']), 'missing security')
             expected = set(re.findall(r'\{(\w+)\}', path))
             actual = {p['name'] for p in operation.get('parameters', []) if p['in'] == 'path' and p.get('required')}
@@ -169,8 +171,8 @@ def main():
         for evidence in baseline['sourceEvidence']:
             data = subprocess.check_output(['git', '-C', str(ROOT), 'show', base + ':' + evidence['path']])
             require(hashlib.sha256(data).hexdigest() == evidence['sha256'], 'baseline source hash mismatch')
-        changed = subprocess.check_output(['git', '-C', str(ROOT), 'diff', base, '--name-only', '--', *baseline['runtimeScope']], text=True)
-        require(not changed.strip(), 'runtime changed in design-only feature')
+        changed = subprocess.check_output(['git', '-C', str(ROOT), 'diff', base, baseline['contractCommit'], '--name-only', '--', *baseline['runtimeScope']], text=True)
+        require(not changed.strip(), 'historical F14 contract commit changed runtime')
         unavailable = 0
         for work in baseline['otherWork']:
             result = subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', work['candidate'], base], capture_output=True)
@@ -180,7 +182,7 @@ def main():
                 continue
             require((result.returncode == 0) == work['includedInBase'], 'dependency ancestry mismatch')
         require(baseline['mobileRevision'] == inventory['sourceRevision'], 'baseline/inventory mobile mismatch')
-        print(f'PASS: baseline ancestry, source hashes and unchanged runtime scope; historical ancestry checks unavailable: {unavailable}.')
+        print(f'PASS: baseline ancestry, source hashes and historical F14 runtime scope; historical ancestry checks unavailable: {unavailable}.')
     print(f'PASS: {len(ops)} active operations, {len(routes["routes"])} route/layout modules, {count} HTTP targets; schema references, authority, fixtures and lifecycle invariants checked.')
     print('Design-artifact validation only; not a full OpenAPI meta-schema validator or runtime verification.')
 

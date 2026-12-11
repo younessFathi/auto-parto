@@ -1,5 +1,7 @@
 # Mobile workflow coverage matrix
 
+Runtime update: AP-0056 implements the backend exchange/bootstrap behind an opt-in flag; integration verification is pending. Active mobile calls remain unchanged until client cutover.
+
 Evidence snapshot: mobile `79b8e5e`, backend checkout `0ce01e0`, cached main `2070093`. This is a planning coverage map; AP-0054 expands it into a complete operation/field/error matrix. Every row remains Planned until exact-candidate integration evidence exists. Source paths identify files in the separately pinned mobile clone; operation evidence is verified with --mobile-root.
 
 | Screen / workflow | Mobile evidence | Gap / reuse boundary | Owning tasks | State |

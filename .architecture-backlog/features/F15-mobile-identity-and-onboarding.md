@@ -1,8 +1,8 @@
 # F15 Mobile Identity and Onboarding
 
-- **Status:** Proposed
+- **Status:** In Progress
 - **Initiative:** [Frontend alignment](../frontend-alignment/README.md)
-- **Scope authorization:** User requested this backlog on 2026-12-11. Runtime implementation has not been requested by this planning step.
+- **Scope authorization:** User requested this backlog on 2026-12-11. User authorized starting F15 with AP-0056 on 2026-12-11, explicitly without coder/reviewer/DevOps delegation and with separate task commits.
 
 ## Goal and architecture
 
@@ -11,7 +11,7 @@ Use canonical server-derived identities, Java/WebFlux domain services, PostgreSQ
 
 ## Tickets and order
 
-- [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md): Blocked; not started.
+- [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md): In Progress; backend increment/unit and HTTP checks complete; PostgreSQL/full verification pending.
 - [AP-0057 Support profile onboarding and language settings](../tickets/AP-0057-mobile-profile-onboarding.md): Blocked; not started.
 - [AP-0058 Support seller store setup and public store views](../tickets/AP-0058-mobile-seller-store.md): Blocked; not started.
 
@@ -22,3 +22,5 @@ Every linked ticket satisfies its criteria and verification, its mobile interact
 ## Boundaries
 
 No unrelated legacy ticket is reopened, no provider purchase or real financial action is authorized, and no code/rollout starts merely because this feature index exists. Full parity includes this feature unless the user explicitly changes scope.
+
+AP-0056 configuration/security and verification limits are recorded in [mobile authentication](../../docs/mobile-authentication.md). F15 is not complete while AP-0056 verification and AP-0057/AP-0058 remain outstanding.

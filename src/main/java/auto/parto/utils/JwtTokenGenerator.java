@@ -115,6 +115,20 @@ public class JwtTokenGenerator {
         );
     }
 
+    public String generateMobileToken(java.util.UUID publicId, String role, String sessionId, java.time.Instant expiresAt) {
+        if (!java.util.Set.of("UNASSIGNED", "BUYER", "SELLER").contains(role)
+                || sessionId == null || !sessionId.matches("sess_[A-Za-z0-9_]{1,250}")
+                || !expiresAt.isAfter(java.time.Instant.now())
+                || expiresAt.isAfter(java.time.Instant.now().plusSeconds(300))) {
+            throw new IllegalArgumentException("Invalid canonical mobile session");
+        }
+        return Jwts.builder().subject(publicId.toString()).claim("principal_id", publicId.toString())
+                .claim("email", publicId + "@mobile.invalid").claim(AUTHORITIES_KEY, ROLE_PREFIX + role)
+                .claim("token_use", "mobile").claim("mobile_session_id", sessionId)
+                .issuedAt(new Date()).expiration(Date.from(expiresAt)).header().keyId(keyId).and()
+                .signWith(signingKey(), signingAlgorithm()).compact();
+    }
+
     private SecretKey getSigningKey() {
         byte[] decodedKey = Base64.getDecoder().decode(secretKey);
         return Keys.hmacShaKeyFor(decodedKey);
@@ -249,7 +263,13 @@ public class JwtTokenGenerator {
         if (!(authoritiesClaim instanceof String authoritiesValue) || authoritiesValue.isBlank()) {
             throw new IllegalArgumentException("JWT does not contain exactly one canonical role");
         }
-        if (!isAllowedRole(authoritiesValue)) {
+        boolean mobile = "mobile".equals(claims.get("token_use", String.class));
+        String mobileSessionId = claims.get("mobile_session_id", String.class);
+        if (mobile && (mobileSessionId == null || !mobileSessionId.matches("sess_[A-Za-z0-9_]{1,250}")
+                || !java.util.Set.of("ROLE_UNASSIGNED", "ROLE_BUYER", "ROLE_SELLER").contains(authoritiesValue))) {
+            throw new IllegalArgumentException("Invalid mobile identity claims");
+        }
+        if (!isAllowedRole(authoritiesValue) && !(mobile && "ROLE_UNASSIGNED".equals(authoritiesValue))) {
             throw new IllegalArgumentException("JWT does not contain exactly one allowed canonical role");
         }
         Collection<? extends GrantedAuthority> authorities = AuthorityUtils
@@ -261,7 +281,9 @@ public class JwtTokenGenerator {
         }
         String role = authorities.iterator().next().getAuthority();
         CanonicalPrincipal principal = new CanonicalPrincipal(principalId, email, role);
-        return new UsernamePasswordAuthenticationToken(principal, token, authorities);
+        var authentication = new UsernamePasswordAuthenticationToken(principal, token, authorities);
+        if (mobile) authentication.setDetails(new auto.parto.security.mobile.MobileSessionDetails(mobileSessionId));
+        return authentication;
     }
 
     private boolean isAllowedRole(String role) {

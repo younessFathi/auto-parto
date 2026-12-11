@@ -29,3 +29,7 @@ The `Money` schema is unsigned for these display/command amounts; ledger directi
 AP-0054 delivers a complete design and explicitly records unresolved decisions, as its acceptance criteria allow. It does not assert user approval of every proposed policy. Identity integration technique and safe API conventions are technical design choices; financial caps, token policy extensions, automatic expiry and destructive removal choices remain gated in the decision register. Dependent runtime tickets remain Blocked until their prerequisites and relevant decisions are satisfied. The initial backlog is included in this commit because its new files were previously ignored/local and would otherwise be absent from a fresh checkout.
 
 Run `python3 scripts/check_mobile_contract.py` for self-contained structural/semantic checks. Add `--mobile-root /path/to/vpFinder-Mobile` to verify the pinned source SHA, active calls, source evidence and route inventory against the clone. These are documentation-contract checks, not Maven, device or endpoint tests.
+
+## AP-0056 implementation update
+
+The optional verified exchange and GET `/api/v1/mobile/me` bootstrap now have backend implementations, disabled by default. See [runtime configuration and security](../mobile-authentication.md). Other operations remain targets. Display-name/language persistence and onboarding writes belong to AP-0057. The design validator checks F14's historical runtime scope at its pinned commit rather than incorrectly forbidding all later runtime work.
