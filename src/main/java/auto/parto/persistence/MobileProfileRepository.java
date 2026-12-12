@@ -8,6 +8,7 @@ import org.springframework.transaction.reactive.TransactionalOperator;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 import java.util.UUID;
+import java.time.Instant;
 import java.util.function.UnaryOperator;
 
 public final class MobileProfileRepository {
@@ -34,6 +35,24 @@ public final class MobileProfileRepository {
                                 .flatMap(result -> complete(owner, operation, key, fingerprint, result));
                     });
                 }).as(transactions::transactional);
+    }
+
+    public Mono<Long> purgeExpiredSnapshots(Instant now, int limit) {
+        if (now == null || limit < 1 || limit > 5000) {
+            return Mono.error(new IllegalArgumentException("Invalid profile snapshot cleanup bounds"));
+        }
+        return database.sql("""
+                WITH expired AS (
+                    SELECT id FROM idempotency_records
+                    WHERE operation IN ('MOBILE_PROFILE_UPDATE', 'MOBILE_LANGUAGE_UPDATE')
+                      AND expires_at <= :now
+                    ORDER BY expires_at, id
+                    FOR UPDATE SKIP LOCKED
+                    LIMIT :limit
+                )
+                DELETE FROM idempotency_records record USING expired
+                WHERE record.id = expired.id
+                """).bind("now", now).bind("limit", limit).fetch().rowsUpdated().map(rows -> rows);
     }
 
     private Mono<Boolean> reserve(UUID owner, String operation, String key) {

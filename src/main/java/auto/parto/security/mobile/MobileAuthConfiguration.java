@@ -58,6 +58,11 @@ public class MobileAuthConfiguration {
     }
 
     @Bean
+    MobileProfileSnapshotCleanup mobileProfileSnapshotCleanup(MobileProfileRepository profiles) {
+        return new MobileProfileSnapshotCleanup(profiles, Clock.systemUTC());
+    }
+
+    @Bean
     MobileIdentityService mobileIdentityService(ClerkIdentityVerifier verifier, MobileIdentityRepository identities,
                                                 JwtTokenGenerator tokens, MobileAuthProperties properties) {
         return new MobileIdentityService(verifier, identities, tokens, properties, Clock.systemUTC());
