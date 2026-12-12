@@ -167,6 +167,22 @@ class MobileProfileRepositoryIT {
         var result=service.update(auth(user),"expired",request("Second",null,false,1)).block();
         assertThat(result.version()).isEqualTo(2);assertThat(updates(user)).isEqualTo(2);
     }
+    @Test void cleanupRemovesExpiredUnusedSnapshotsInBoundedBatchesAndKeepsUnexpiredReplay() {
+        var user=user();
+        var auth=auth(user);
+        var expired=service.update(auth,"unused-expired",request("Expired snapshot",null,false,0)).block();
+        var current=service.update(auth,"still-valid",request("Current snapshot",null,false,1)).block();
+        database.sql("UPDATE idempotency_records SET expires_at=CURRENT_TIMESTAMP-INTERVAL '1 second' WHERE idempotency_key='unused-expired'")
+                .fetch().rowsUpdated().block();
+
+        var repository=new MobileProfileRepository(database,transactions,mapper);
+        assertThat(repository.purgeExpiredSnapshots(java.time.Instant.now(),1).block()).isEqualTo(1);
+        assertThat(service.update(auth(read(user)),"still-valid",request("Current snapshot",null,false,1)).block()).isEqualTo(current);
+        status(service.update(auth(read(user)),"unused-expired",request("Expired snapshot",null,false,0)),409);
+        assertThat(database.sql("SELECT count(*) AS n FROM idempotency_records WHERE idempotency_key='unused-expired'")
+                .map((row,metadata)->row.get("n",Long.class)).one().block()).isZero();
+    }
+
     @Test void ownedMarketplaceImageCannotBeUsedAsAvatarEvenByDirectSql() {
         var user=user();service.update(auth(user),"buyer",request("Buyer","BUYER",true,0)).block();
         UUID request=UUID.randomUUID();UUID file=UUID.randomUUID();
