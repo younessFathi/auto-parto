@@ -1,6 +1,6 @@
 # AP-0058 Support seller store setup and public store views
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Type:** User Story
 - **Feature:** [F15 Mobile Identity and Onboarding](../features/F15-mobile-identity-and-onboarding.md)
 - **Linked Tickets:** [AP-0057](AP-0057-mobile-profile-onboarding.md)
@@ -14,7 +14,7 @@ As a seller, configure my store; as a buyer, inspect its public details and avai
 
 ## Dependencies and boundaries
 
-Blocked until the linked prerequisite tickets provide the contracts or implemented capabilities needed by this increment.
+AP-0057 is complete. Ready for separately authorized store implementation. Reuse profile step/store step flags, audited owner-row updates and canonical role refresh; do not mark seller onboarding complete without validated store data.
 The initiative [decision register](../frontend-alignment/decisions.md) also applies. References to later integration hooks do not waive their release dependency: no affected production write path is enabled before the combined invariant is verified. API names in planning are provisional until AP-0054; reuse existing domain services and completed architecture work.
 
 ## Acceptance Criteria

@@ -33,7 +33,7 @@ class PostgresqlSchemaIT {
                 .locations("classpath:db/migration")
                 .load();
 
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(17);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(18);
         assertThat(flyway.migrate().migrationsExecuted).isZero();
 
         try (Connection connection = POSTGRES.createConnection("")) {
@@ -80,6 +80,9 @@ class PostgresqlSchemaIT {
             assertThat(indexExists(connection, "app_users", "app_users_provider_subject_uidx")).isTrue();
             assertThat(constraintExists(connection, "app_users", "app_users_mobile_bootstrap_chk")).isTrue();
             assertThat(constraintExists(connection, "app_users", "app_users_mobile_provider_chk")).isTrue();
+            assertThat(constraintExists(connection, "app_users", "app_users_mobile_completion_chk")).isTrue();
+            assertThat(constraintExists(connection, "app_users", "app_users_mobile_avatar_owner_fk")).isTrue();
+            assertThat(constraintExists(connection, "files", "files_avatar_owner_chk")).isTrue();
             assertThat(constraintExists(connection, "offers", "offers_target_chk")).isTrue();
             assertThat(constraintExists(connection, "offers", "offers_request_owner_fk")).isTrue();
             assertThat(constraintExists(connection, "files", "files_target_chk")).isTrue();

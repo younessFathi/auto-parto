@@ -159,3 +159,5 @@ Accepted offers atomically reserve the listing or close the request, reject comp
 The [mobile workflow contract](docs/mobile-contract/README.md) defines the target Java-backed `vpFinder-Mobile` journeys and their DTOs. It is a design artifact; new mobile APIs are not implemented by it. Follow the [alignment backlog](.architecture-backlog/frontend-alignment/README.md) for task dependencies and delivery status.
 
 AP-0056 adds an opt-in [verified mobile identity exchange](docs/mobile-authentication.md), disabled by default. It retains the existing JWT signer and OTP/admin flows; profile/store onboarding and client cutover remain later tasks. See the ticket for verification limits before enabling it.
+
+AP-0057 adds [owned profile onboarding and language settings](docs/mobile-profile-onboarding.md), including durable drafts, controlled role selection, safe avatar references and explicit remaining steps. Sellers require AP-0058 store completion; the opt-in mobile backend remains disabled by default.

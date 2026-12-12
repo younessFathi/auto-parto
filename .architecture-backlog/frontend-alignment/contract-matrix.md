@@ -49,3 +49,5 @@ For each active operation, record route/function, actor, authentication, ownersh
 - AP-0025/AP-0023/AP-0048 have separate branch/history context. AP-0055 determines which completed contracts to consume; no existing ticket is reopened by this initiative.
 
 The old `lib/api/hooks.ts` REST wrappers and mock auth stores are not the authoritative active mobile integration. Do not mark a screen migrated because those wrappers compile while its active Convex call remains.
+
+AP-0057 backend profile/language/progress operations are implemented and verified; the corresponding active mobile calls still await client cutover. Avatar references are supported; uploads remain AP-0071.
