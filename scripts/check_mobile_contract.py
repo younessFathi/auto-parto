@@ -122,8 +122,8 @@ def main():
     for path, methods in spec['paths'].items():
         for method, operation in methods.items():
             count += 1
-            implemented = (path, method) in {('/auth/mobile/exchange', 'post'), ('/api/v1/mobile/me', 'get')}
-            expected_status = 'IMPLEMENTED_AP0056_OPT_IN' if implemented else 'TARGET_ONLY'
+            profile_implemented = (path, method) in {('/api/v1/mobile/me', 'get'), ('/api/v1/mobile/me/profile', 'patch'), ('/api/v1/mobile/me/language', 'patch')}
+            expected_status = 'IMPLEMENTED_AP0057_OPT_IN' if profile_implemented else ('IMPLEMENTED_AP0056_OPT_IN' if path == '/auth/mobile/exchange' else 'TARGET_ONLY')
             require(operation['x-implementation'] == expected_status, 'incorrect implementation status')
             require(bool(operation['security']), 'missing security')
             expected = set(re.findall(r'\{(\w+)\}', path))

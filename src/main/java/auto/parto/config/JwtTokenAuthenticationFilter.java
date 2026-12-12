@@ -95,7 +95,8 @@ public class JwtTokenAuthenticationFilter implements WebFilter {
                     String path = exchange.getRequest().getPath().value();
                     String method = exchange.getRequest().getMethod().name();
                     boolean bootstrap = "GET".equals(method) && "/api/v1/mobile/me".equals(path);
-                    boolean onboarding = "PATCH".equals(method) && "/api/v1/mobile/me/profile".equals(path)
+                    boolean onboarding = "PATCH".equals(method) && ("/api/v1/mobile/me/profile".equals(path)
+                            || "/api/v1/mobile/me/language".equals(path))
                             || "PUT".equals(method) && "/api/v1/mobile/me/store".equals(path);
                     if ((!"ACTIVE".equals(user.status()) && !bootstrap)
                             || ((!user.onboardingCompleted() || "UNASSIGNED".equals(user.role())) && !bootstrap && !onboarding)) {
