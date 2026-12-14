@@ -6,7 +6,7 @@
 
 - [Operation inventory](operations.json): all 55 active Convex operations, their 78 active call sites, observed input declarations, target method/path/body/response, actor, owning ticket and loading/empty/error behavior. Two extra references belong to the unimported `useProfileImageSync` hook and are explicitly excluded.
 - [Route inventory](routes.json): all 34 Expo route/layout modules, including wrappers, redirects and screens with no remote operations. Authentication callbacks/sign-out, local settings and upload HTTP are covered below rather than misclassified as Convex calls.
-- [OpenAPI 3.1 design](openapi.json): 55 target HTTP operations (accept/reject share one status operation; provider exchange is additional) and concrete request/response schemas. This standalone document is not served by Spring or claimed to match live Swagger.
+- [OpenAPI 3.1 contract](openapi.json): 57 HTTP operations (including the opt-in AP-0058 store routes; accept/reject share one status operation; provider exchange is additional) and concrete request/response schemas. This standalone document is not served by Spring or claimed to match live Swagger.
 - [Workflow and policy contract](workflows.md): identity, roles, state transitions, side effects, exact money, quotas, notifications, retention and recovery.
 - [DTO mapping and UI behavior](mapping.md): source-to-target field conversion, visibility, errors and non-Convex interactions.
 - [Integration baseline](baseline.md): refreshed main/mobile revisions, reusable F13 capabilities, unmerged dependencies and runtime verification prerequisites.
@@ -39,3 +39,7 @@ AP-0056 verification is complete under Java21/Docker, including4identity Postgre
 ## AP-0057 implementation update
 
 GET `/api/v1/mobile/me` now returns persisted private profile fields and onboarding progress. PATCH profile/language support validated, versioned, idempotent owned updates. See [contract](../mobile-profile-onboarding.md) and [passing Java21/Docker evidence](ap0057-verification.json). Remaining store/upload/client workflows are still separate.
+
+## AP-0058 implementation update
+
+`GET` and `PATCH /api/v1/mobile/me/store` and authenticated `GET /api/v1/mobile/stores/{sellerPublicId}` now have opt-in backend implementations. The PATCH contract uses a version and idempotency key; public responses include stable null rating and offer-summary placeholders. See [seller store behavior](../mobile-seller-store.md). AP-0071 still owns the media upload lifecycle and AP-0066–AP-0068 remain release gates for mobile offer writes.
