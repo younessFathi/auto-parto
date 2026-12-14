@@ -73,13 +73,13 @@ A completed store cannot regress to incomplete through a normal edit. Required f
 
 All mobile store endpoints, including the public-safe store projection, require a valid canonical authenticated mobile session. “Public” means visible to any authorized mobile user; it does not mean anonymous. An unauthenticated request returns 401 before store visibility is evaluated. Test authentication failure separately from the following authorized-read matrix.
 
-Use separate private owner and public DTOs. The owner can read an incomplete draft and update it subject to account/role policy. Public visibility follows this matrix:
+Use separate private owner and public DTOs. An active seller owner can read an incomplete draft and update it subject to account/role policy. Non-active sellers follow AP-0057’s suspended-user policy: only the safe bootstrap read remains available; store read and mutation return 403. Public visibility follows this matrix:
 
 | Store/account state | Owner read | Public read | Offer publication |
 | --- | --- | --- | --- |
 | No seller/store record | 404 | 404 | Denied |
 | Seller onboarding/store incomplete | Owner may read draft | 404 (do not reveal draft details) | Denied |
-| Account not `ACTIVE` (suspended/locked/inactive) | Authenticated owner read follows AP-0057 read policy; writes denied | 404 (hide restricted store) | Denied |
+| Account not `ACTIVE` (suspended/locked/inactive) | 403 for store read/write; AP-0057 safe bootstrap remains available | 404 (hide restricted store) | Denied |
 | Active, complete, available store | 200 with editable owner fields | 200 with approved public fields and `available=true` | Eligible only after the financial/quota release gate below |
 | Active, complete, unavailable store | 200 with editable owner fields | 200 with approved public fields and `available=false` | Ineligible |
 
@@ -143,3 +143,8 @@ Create the branch in the main repository checkout so the changed files are direc
 - **Iteration 2, authentication:** public-safe store reads require canonical mobile authentication; unauthenticated requests return 401 separately from authorized visibility outcomes.
 - **Iteration 2, financial release gate:** AP-0058 defines store eligibility but cannot enable mobile offer writes ahead of AP-0066–AP-0068 combined financial/quota hooks.
 - **Iteration 2, placeholders:** public responses always contain `ratingAggregate` and `sellerOfferSummary` as null until their owning tickets populate them, as required by AP-0058 AC2.
+
+
+## AP-0058 implementation selection
+
+For this increment, AP-0058 owns the V19 store-purpose media schema foundation (owner and purpose constraints); AP-0071 remains responsible for upload, finalization, delivery, and cleanup. This choice is based on the pinned UI where the thumbnail is optional. Store completion requires store name and address; a supplied thumbnail must be an active, owned store-purpose image. Store reads require canonical mobile authentication, with the public-safe projection available to any authenticated, fully onboarded mobile actor. The public DTO always includes `ratingAggregate: null` and `sellerOfferSummary: null` until later owning tickets populate them. AP-0058 will test store/offer eligibility but will not enable mobile offer writes ahead of AP-0066–AP-0068.
