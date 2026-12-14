@@ -19,10 +19,21 @@ class GithubActionsWorkflowTest {
         assertThat(content).contains("actions/checkout@v4")
                 .contains("actions/setup-java@v4")
                 .contains("- 'fix/**'")
-                .contains("./mvnw -B -e clean compile")
-                .contains("./mvnw -B -e clean test")
-                .contains("./mvnw -B -e clean verify")
-                .contains("./mvnw -B -e clean package -DskipTests");
+                .contains("bash .github/scripts/maven-central-retry.sh -B -e clean compile")
+                .contains("bash .github/scripts/maven-central-retry.sh -B -e clean test")
+                .contains("bash .github/scripts/maven-central-retry.sh -B -e clean verify")
+                .contains("bash .github/scripts/maven-central-retry.sh -B -e clean package -DskipTests");
+    }
+
+    @Test
+    void workflowCachesTheMavenWrapperAndUsesSetupJavaDependencyRepository() throws IOException {
+        String content = Files.readString(WORKFLOW);
+
+        assertThat(content).contains("MAVEN_USER_HOME: ${{ github.workspace }}/.m2")
+                .contains("path: .m2/wrapper/dists")
+                .contains("key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}")
+                .doesNotContain("MAVEN_OPTS:");
+        assertThat(content.split("name: Cache Maven Wrapper distribution", -1)).hasSize(5);
     }
 
     @Test
