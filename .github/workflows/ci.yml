@@ -15,12 +15,18 @@ permissions:
 
 env:
   MAVEN_OPTS: -Dmaven.repo.local=${{ github.workspace }}/.m2/repository
+  MAVEN_USER_HOME: ${{ github.workspace }}/.m2
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: .m2/wrapper/dists
+          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,6 +39,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: .m2/wrapper/dists
+          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -54,6 +65,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: .m2/wrapper/dists
+          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -75,6 +91,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: .m2/wrapper/dists
+          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
