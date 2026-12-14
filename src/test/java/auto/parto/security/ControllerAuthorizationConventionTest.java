@@ -18,6 +18,7 @@ class ControllerAuthorizationConventionTest {
             auto.parto.api.BuyerController.class,
             auto.parto.api.MobileAuthController.class,
             auto.parto.api.MobileProfileController.class,
+            auto.parto.api.MobileStoreController.class,
             auto.parto.api.BuyerProfileController.class,
             auto.parto.api.FcmNotificationController.class,
             auto.parto.api.ImageController.class,

@@ -2,6 +2,9 @@ package auto.parto.config.filter;
 
 import auto.parto.config.JwtTokenAuthenticationFilter;
 import auto.parto.config.ApiErrorResponseWriter;
+import auto.parto.persistence.MobileIdentityRecord;
+import auto.parto.security.mobile.MobileIdentityService;
+import auto.parto.security.mobile.MobileSessionDetails;
 import auto.parto.utils.JwtTokenGenerator;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -23,6 +26,7 @@ import reactor.core.publisher.Mono;
 import java.util.Base64;
 import java.util.Date;
 import java.net.InetSocketAddress;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -249,5 +253,46 @@ class JwtTokenAuthenticationFilterTest {
 
         verify(chain).filter(exchange);
         assertThat(exchange.getResponse().getStatusCode()).isNull();
+    }
+
+    @Test
+    void allowsIncompleteSellerOnlyThroughOwnedStoreOnboardingRoutes() {
+        var identities = org.mockito.Mockito.mock(MobileIdentityService.class);
+        var mobileAuth = new UsernamePasswordAuthenticationToken("mobile", "valid-token");
+        mobileAuth.setDetails(new MobileSessionDetails("session"));
+        when(jwtTokenGenerator.validateToken("valid-token")).thenReturn(true);
+        when(jwtTokenGenerator.getAuthentication("valid-token")).thenReturn(mobileAuth);
+        when(identities.authenticate(mobileAuth)).thenReturn(Mono.just(new MobileIdentityRecord(
+                UUID.randomUUID(), "provider", "SELLER", "ACTIVE", false, 0)));
+        var mobileFilter = new JwtTokenAuthenticationFilter(jwtTokenGenerator, errorResponseWriter, 0, () -> identities);
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/mobile/me/store")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer valid-token").build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+        when(chain.filter(exchange)).thenReturn(Mono.empty());
+
+        mobileFilter.filter(exchange, chain).block();
+
+        verify(chain).filter(exchange);
+        verify(errorResponseWriter, never()).write(any(), any(), anyString(), anyString());
+    }
+
+    @Test
+    void blocksIncompleteSellerFromPublicStoreRoutes() {
+        var identities = org.mockito.Mockito.mock(MobileIdentityService.class);
+        var mobileAuth = new UsernamePasswordAuthenticationToken("mobile", "valid-token");
+        mobileAuth.setDetails(new MobileSessionDetails("session"));
+        when(jwtTokenGenerator.validateToken("valid-token")).thenReturn(true);
+        when(jwtTokenGenerator.getAuthentication("valid-token")).thenReturn(mobileAuth);
+        when(identities.authenticate(mobileAuth)).thenReturn(Mono.just(new MobileIdentityRecord(
+                UUID.randomUUID(), "provider", "SELLER", "ACTIVE", false, 0)));
+        var mobileFilter = new JwtTokenAuthenticationFilter(jwtTokenGenerator, errorResponseWriter, 0, () -> identities);
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/mobile/stores/" + UUID.randomUUID())
+                .header(HttpHeaders.AUTHORIZATION, "Bearer valid-token").build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+
+        mobileFilter.filter(exchange, chain).block();
+
+        verify(chain, never()).filter(any());
+        verify(errorResponseWriter).write(exchange, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied");
     }
 }

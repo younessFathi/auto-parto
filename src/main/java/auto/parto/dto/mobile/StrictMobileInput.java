@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import java.io.IOException;
 import java.util.Set;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 final class StrictMobileInput {
     private StrictMobileInput() {}
@@ -27,6 +28,12 @@ final class StrictMobileInput {
         if (value == null || value.isNull()) return null;
         if (!value.isBoolean()) throw invalid(parser);
         return value.booleanValue();
+    }
+    static BigDecimal decimal(JsonParser parser, JsonNode node, String field) throws IOException {
+        JsonNode value = node.get(field);
+        if (value == null || value.isNull()) return null;
+        if (!value.isNumber()) throw invalid(parser);
+        return value.decimalValue();
     }
     static Long version(JsonParser parser, JsonNode node) throws IOException {
         JsonNode value = node.get("expectedVersion");
