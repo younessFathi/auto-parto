@@ -1,6 +1,7 @@
 package auto.parto.security.mobile;
 
 import auto.parto.api.MobileAuthController;
+import auto.parto.api.MobileProfileController;
 import auto.parto.config.ApiErrorResponseWriter;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -10,21 +11,33 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-@RestControllerAdvice(assignableTypes = MobileAuthController.class)
+@RestControllerAdvice(assignableTypes = {MobileAuthController.class, MobileProfileController.class})
 @Order(-1)
 public class MobileAuthExceptionHandler {
     private final ApiErrorResponseWriter errors;
     public MobileAuthExceptionHandler(ApiErrorResponseWriter errors) { this.errors = errors; }
+    @ExceptionHandler(org.springframework.web.server.ServerWebInputException.class)
+    public Mono<Void> invalidInput(org.springframework.web.server.ServerWebInputException failure, ServerWebExchange exchange) {
+        return errors.write(exchange, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid profile request");
+    }
     @ExceptionHandler(ResponseStatusException.class)
     public Mono<Void> handle(ResponseStatusException failure, ServerWebExchange exchange) {
         HttpStatus status = HttpStatus.valueOf(failure.getStatusCode().value());
         String code = switch (status) {
+            case BAD_REQUEST -> "INVALID_REQUEST";
+            case CONFLICT -> "CONFLICT";
             case UNAUTHORIZED -> "AUTHENTICATION_FAILED";
             case FORBIDDEN -> "ACCESS_DENIED";
             case SERVICE_UNAVAILABLE -> "DEPENDENCY_UNAVAILABLE";
             default -> "INTERNAL_ERROR";
         };
-        return errors.write(exchange, status, code, status == HttpStatus.SERVICE_UNAVAILABLE
-                ? "Authentication temporarily unavailable" : "Authentication failed");
+        String message = switch (status) {
+            case BAD_REQUEST -> "Invalid profile request";
+            case CONFLICT -> "Profile version or request key conflicts";
+            case FORBIDDEN -> "Access denied";
+            case SERVICE_UNAVAILABLE -> "Authentication temporarily unavailable";
+            default -> "Authentication failed";
+        };
+        return errors.write(exchange, status, code, message);
     }
 }

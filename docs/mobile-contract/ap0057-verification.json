@@ -1,0 +1,58 @@
+{
+  "checkedOn": "2026-12-12",
+  "status": "PASSED",
+  "branch": "codex/ap-0057-mobile-profile-onboarding",
+  "baseMain": "55c63d2ef1ffec87d0a36eacef491b6d64d20f9c",
+  "java": "Temporary checksum-verified Temurin 21.0.13.1+2; existing Mockito 5.14.2 startup agent; JaCoCo retained",
+  "commands": [
+    "./mvnw -B clean test",
+    "./mvnw -B clean verify"
+  ],
+  "results": {
+    "surefire": {
+      "tests": 553,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "failsafe": {
+      "tests": 200,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  },
+  "preExistingSkips": {
+    "surefire": [
+      "auto.parto.utils.JwtTokenGeneratorIntegrationTest.contextFailsWhenJwtSecretIsUnresolvedPlaceholder"
+    ],
+    "failsafe": [
+      "auto.parto.utils.JwtTokenGeneratorIntegrationTest.contextFailsWhenJwtSecretIsUnresolvedPlaceholder"
+    ]
+  },
+  "newProfileScenariosSkipped": 0,
+  "profilePostgresqlCases": 10,
+  "coverage": "PASSED; unchanged thresholds",
+  "packaging": "PASSED",
+  "sourceDigest": {
+    "algorithm": "SHA256 of sorted relative path + NUL + file SHA256 + newline",
+    "roots": [
+      "src/main",
+      "src/test",
+      "pom.xml",
+      "Dockerfile",
+      "docker-compose.yml"
+    ],
+    "fileCount": 436,
+    "sha256": "215628387b3178420e33e02373b22429bc17709e773a23a749e65267925d5bd2"
+  },
+  "finalLog": "/private/tmp/ap0057-verify.log",
+  "finalLogSha256": "9456f097a1dd268ca08a7c09a4f7eba6fcacd78afe7909a3edea40674d00e48d",
+  "scope": {
+    "mobileClientChanged": false,
+    "liveProviderConfigured": false,
+    "featureDefaultEnabled": false,
+    "specialistsUsed": false,
+    "pushed": false
+  }
+}

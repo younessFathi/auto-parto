@@ -6,7 +6,15 @@ import reactor.core.publisher.Mono;
 import java.util.UUID;
 
 public final class MobileIdentityRepository {
-    private static final String COLUMNS = "public_id, provider_subject, role, status, mobile_onboarding_completed, mobile_version";
+    static final String SELECT = """
+            SELECT u.public_id, u.provider_subject, u.role, u.status, u.mobile_onboarding_completed, u.mobile_version,
+                   u.mobile_display_name, u.mobile_phone_number, u.mobile_preferred_language, u.mobile_onboarding_role,
+                   u.mobile_profile_completed, u.mobile_store_completed,
+                   avatar.public_id AS avatar_public_id, avatar.content_type AS avatar_content_type
+            FROM app_users u
+            LEFT JOIN files avatar ON avatar.id = u.mobile_avatar_file_id AND avatar.avatar_owner_user_id = u.id
+                                   AND avatar.owner_user_id = u.id AND avatar.status = 'ACTIVE'
+            """;
     private final DatabaseClient database;
     private final TransactionalOperator transactions;
 
@@ -21,25 +29,29 @@ public final class MobileIdentityRepository {
         // Serialize first-login provisioning without failed duplicate inserts or orphan creation audits.
         return database.sql("SELECT pg_advisory_xact_lock(hashtextextended(:identity, 0))")
                 .bind("identity", providerKey).map((row, metadata) -> true).one()
-                .then(Mono.defer(() -> database.sql("SELECT " + COLUMNS + " FROM app_users WHERE provider = 'clerk-mobile' AND provider_subject = :identity")
+                .then(Mono.defer(() -> database.sql(SELECT + " WHERE u.provider = 'clerk-mobile' AND u.provider_subject = :identity")
                         .bind("identity", providerKey).map((row, metadata) -> map(row)).one()))
                 .switchIfEmpty(Mono.defer(() -> database.sql("""
                         INSERT INTO app_users (public_id, provider, provider_subject, role, status)
                         VALUES (:id, 'clerk-mobile', :identity, 'UNASSIGNED', 'ACTIVE')
-                        RETURNING
-                        """ + COLUMNS).bind("id", UUID.randomUUID()).bind("identity", providerKey)
-                        .map((row, metadata) -> map(row)).one()))
+                        RETURNING public_id
+                        """).bind("id", UUID.randomUUID()).bind("identity", providerKey)
+                        .map((row, metadata) -> row.get("public_id", UUID.class)).one().flatMap(this::findByPublicId)))
                 .as(transactions::transactional);
     }
 
     public Mono<MobileIdentityRecord> findByPublicId(UUID id) {
-        return database.sql("SELECT " + COLUMNS + " FROM app_users WHERE public_id = :id AND provider = 'clerk-mobile'")
+        return database.sql(SELECT + " WHERE u.public_id = :id AND u.provider = 'clerk-mobile'")
                 .bind("id", id).map((row, metadata) -> map(row)).one();
     }
 
-    private static MobileIdentityRecord map(io.r2dbc.spi.Row row) {
+    static MobileIdentityRecord map(io.r2dbc.spi.Row row) {
         return new MobileIdentityRecord(row.get("public_id", UUID.class), row.get("provider_subject", String.class),
                 row.get("role", String.class), row.get("status", String.class),
-                Boolean.TRUE.equals(row.get("mobile_onboarding_completed", Boolean.class)), row.get("mobile_version", Long.class));
+                Boolean.TRUE.equals(row.get("mobile_onboarding_completed", Boolean.class)), row.get("mobile_version", Long.class), row.get("mobile_display_name", String.class),
+                row.get("mobile_phone_number", String.class), row.get("mobile_preferred_language", String.class),
+                row.get("mobile_onboarding_role", String.class), Boolean.TRUE.equals(row.get("mobile_profile_completed", Boolean.class)),
+                Boolean.TRUE.equals(row.get("mobile_store_completed", Boolean.class)),
+                row.get("avatar_public_id", UUID.class), row.get("avatar_content_type", String.class));
     }
 }
