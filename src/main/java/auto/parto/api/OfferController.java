@@ -5,11 +5,14 @@ import auto.parto.dto.OfferResponse;
 import auto.parto.dto.UpdateOfferStatusRequest;
 import auto.parto.security.CanonicalPrincipal;
 import auto.parto.security.CanonicalSecurity;
+import auto.parto.security.mobile.MobileSessionDetails;
 import auto.parto.service.PostgresqlOfferService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
@@ -28,6 +31,10 @@ public class OfferController {
     public Mono<OfferResponse> createForRequest(@PathVariable UUID requestId,
                                                 @Valid @RequestBody CreateOfferRequest request,
                                                 Authentication authentication) {
+        if (authentication != null && authentication.getDetails() instanceof MobileSessionDetails) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Mobile seller offer creation is not available yet");
+        }
         CanonicalPrincipal seller = CanonicalSecurity.requireRole(authentication, "ROLE_SELLER");
         return service.createForRequest(UUID.fromString(seller.getId()), requestId, request);
     }

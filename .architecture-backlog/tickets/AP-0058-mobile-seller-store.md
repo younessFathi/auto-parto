@@ -6,7 +6,7 @@
 - **Linked Tickets:** [AP-0057](AP-0057-mobile-profile-onboarding.md)
 - **Source:** User-authorized frontend-alignment backlog (2026-12-11); mobile `79b8e5e`: `app/(auth)/complete-account.tsx; app/(tabs)/store.tsx; convex/users.ts`; [initiative](../frontend-alignment/README.md).
 - **Priority:** P1 — full mobile parity
-- **Implementation:** Backend work is in progress on `codex/ap-0058-mobile-seller-store`. The implementation keeps the feature opt-in and does not modify the mobile repository.
+- **Implementation:** Backend implementation and verification are complete on `codex/ap-0058-mobile-seller-store`; awaiting the user's commit-by-commit review. The feature remains opt-in and the mobile repository was not modified. Review corrections gate mobile seller offer creation on both legacy aliases and align nullable StoreWrite fields with the runtime.
 
 ## Description
 

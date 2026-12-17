@@ -1,6 +1,12 @@
 {
   "schemaCases": [
     {
+      "name": "store write accepts null optional fields as omitted",
+      "schema": "StoreWrite",
+      "value": {"storeName":null,"storeLatitude":null,"isStoreAvailable":null,"expectedVersion":0},
+      "valid": true
+    },
+    {
       "name": "exact MAD amount",
       "schema": "Money",
       "value": {
