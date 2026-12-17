@@ -2,6 +2,7 @@ package auto.parto.security.mobile;
 
 import auto.parto.persistence.MobileIdentityRepository;
 import auto.parto.persistence.MobileProfileRepository;
+import auto.parto.persistence.MobileStoreRepository;
 import auto.parto.utils.JwtTokenGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.netty.channel.ChannelOption;
@@ -49,6 +50,18 @@ public class MobileAuthConfiguration {
     MobileProfileRepository mobileProfileRepository(@Qualifier("databaseClient") DatabaseClient database,
                                                      TransactionalOperator transactions, ObjectMapper mapper) {
         return new MobileProfileRepository(database, transactions, mapper);
+    }
+
+    @Bean
+    MobileStoreRepository mobileStoreRepository(@Qualifier("databaseClient") DatabaseClient database,
+                                                TransactionalOperator transactions, ObjectMapper mapper) {
+        return new MobileStoreRepository(database, transactions, mapper);
+    }
+
+    @Bean
+    MobileStoreService mobileStoreService(MobileIdentityService identities, MobileStoreRepository stores,
+                                          MobileAuthProperties properties, ObjectMapper mapper) {
+        return new MobileStoreService(identities, stores, properties, mapper);
     }
 
     @Bean

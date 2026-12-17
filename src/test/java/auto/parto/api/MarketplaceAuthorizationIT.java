@@ -1,6 +1,8 @@
 package auto.parto.api;
 
 import auto.parto.advicer.OtpExceptionHandler;
+import auto.parto.security.CanonicalPrincipal;
+import auto.parto.security.mobile.MobileSessionDetails;
 import auto.parto.service.MarketplaceMatchingService;
 import auto.parto.service.PostgresqlOfferService;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -21,6 +24,7 @@ import java.util.UUID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @WebFluxTest(controllers = {MarketplaceMatchingController.class, OfferController.class})
 @Import({TestConfig.class, OtpExceptionHandler.class})
@@ -100,5 +104,28 @@ class MarketplaceAuthorizationIT {
                 .bodyValue("{\"status\":\"ACCEPTED\",\"expectedVersion\":0}")
                 .exchange()
                 .expectStatus().isForbidden();
+    }
+
+    @Test
+    void mobileSellerCannotCreateRequestOffersThroughEitherLegacyAlias() {
+        UUID sellerId = UUID.randomUUID();
+        UUID requestId = UUID.randomUUID();
+        CanonicalPrincipal seller = new CanonicalPrincipal(sellerId.toString(), "seller@test.example", "ROLE_SELLER");
+        UsernamePasswordAuthenticationToken mobileSeller = new UsernamePasswordAuthenticationToken(
+                seller, "test-token", seller.getAuthorities());
+        mobileSeller.setDetails(new MobileSessionDetails("mobile-session"));
+
+        for (String path : new String[]{"/api/v1/offers/requests/{id}", "/offers/requests/{id}"}) {
+            webTestClient.mutateWith(SecurityMockServerConfigurers.mockAuthentication(mobileSeller))
+                    .post().uri(path, requestId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue("""
+                            {"amountMinor":1000,"currency":"MAD","negotiable":true,"deliveryAmountMinor":0}
+                            """)
+                    .exchange()
+                    .expectStatus().isForbidden();
+        }
+
+        verifyNoInteractions(offerService);
     }
 }

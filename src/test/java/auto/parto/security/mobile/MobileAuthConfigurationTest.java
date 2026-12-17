@@ -2,6 +2,7 @@ package auto.parto.security.mobile;
 
 import auto.parto.persistence.MobileIdentityRepository;
 import auto.parto.persistence.MobileProfileRepository;
+import auto.parto.persistence.MobileStoreRepository;
 import auto.parto.utils.JwtTokenGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ class MobileAuthConfigurationTest {
                     assertThat(ReflectionTestUtils.getField(repository, "database")).isSameAs(application);
                     assertThat(context).hasSingleBean(MobileIdentityService.class);
                     assertThat(ReflectionTestUtils.getField(context.getBean(MobileProfileRepository.class), "database")).isSameAs(application);
+                    assertThat(ReflectionTestUtils.getField(context.getBean(MobileStoreRepository.class), "database")).isSameAs(application);
                 });
     }
 }

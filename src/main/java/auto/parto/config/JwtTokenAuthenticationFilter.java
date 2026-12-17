@@ -95,11 +95,12 @@ public class JwtTokenAuthenticationFilter implements WebFilter {
                     String path = exchange.getRequest().getPath().value();
                     String method = exchange.getRequest().getMethod().name();
                     boolean bootstrap = "GET".equals(method) && "/api/v1/mobile/me".equals(path);
+                    boolean storeDraftRead = "GET".equals(method) && "/api/v1/mobile/me/store".equals(path);
                     boolean onboarding = "PATCH".equals(method) && ("/api/v1/mobile/me/profile".equals(path)
-                            || "/api/v1/mobile/me/language".equals(path))
-                            || "PUT".equals(method) && "/api/v1/mobile/me/store".equals(path);
+                            || "/api/v1/mobile/me/language".equals(path)
+                            || "/api/v1/mobile/me/store".equals(path));
                     if ((!"ACTIVE".equals(user.status()) && !bootstrap)
-                            || ((!user.onboardingCompleted() || "UNASSIGNED".equals(user.role())) && !bootstrap && !onboarding)) {
+                            || ((!user.onboardingCompleted() || "UNASSIGNED".equals(user.role())) && !bootstrap && !onboarding && !storeDraftRead)) {
                         return errorResponseWriter.write(exchange, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied");
                     }
                     return chain.filter(exchange).contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));

@@ -74,7 +74,7 @@ class R2dbcAuditOutboxRepositoryIT {
                 .bind("availableAt", now)
                 .fetch().rowsUpdated()
                 .then()
-                .thenMany(repository.claimDue("worker-1", 10, now, Duration.ofSeconds(30)))
+                .thenMany(repository.claimDue("worker-1", 10, now, Duration.ofMinutes(5)))
                 .as(StepVerifier::create)
                 .assertNext(record -> {
                     assertThat(record.destination()).isEqualTo("AUDIT");
@@ -113,13 +113,14 @@ class R2dbcAuditOutboxRepositoryIT {
 
     @Test
     void concurrentWorkersClaimDifferentRowsAndStaleOwnerCannotCompleteReclaimedRow() {
-        Instant now = Instant.now().minusSeconds(1);
+        Instant now = Instant.now();
+        Duration leaseDuration = Duration.ofMinutes(1);
         UUID firstEvent = insertPendingEvent(now);
         UUID secondEvent = insertPendingEvent(now);
 
         var claimed = Flux.merge(
-                        repository.claimDue("worker-a", 1, now, Duration.ofSeconds(1)),
-                        repository.claimDue("worker-b", 1, now, Duration.ofSeconds(1)))
+                        repository.claimDue("worker-a", 1, now, leaseDuration),
+                        repository.claimDue("worker-b", 1, now, leaseDuration))
                 .collectList()
                 .block();
 
@@ -128,7 +129,9 @@ class R2dbcAuditOutboxRepositoryIT {
                 .containsExactlyInAnyOrder(firstEvent, secondEvent);
 
         AuditOutboxRecord first = claimed.getFirst();
-        Instant afterExpiry = Instant.now().plusSeconds(2);
+        databaseClient.sql("UPDATE outbox_deliveries SET lease_expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second' WHERE public_id = :deliveryId")
+                .bind("deliveryId", first.deliveryId()).fetch().rowsUpdated().block();
+        Instant afterExpiry = Instant.now().plusSeconds(1);
         AuditOutboxRecord reclaimed = repository.claimDue("worker-c", 2, afterExpiry, Duration.ofMinutes(1))
                 .filter(record -> record.deliveryId().equals(first.deliveryId()))
                 .blockFirst();

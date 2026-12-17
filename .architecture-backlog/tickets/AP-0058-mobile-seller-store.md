@@ -1,12 +1,12 @@
 # AP-0058 Support seller store setup and public store views
 
-- **Status:** Ready
+- **Status:** In Progress
 - **Type:** User Story
 - **Feature:** [F15 Mobile Identity and Onboarding](../features/F15-mobile-identity-and-onboarding.md)
 - **Linked Tickets:** [AP-0057](AP-0057-mobile-profile-onboarding.md)
 - **Source:** User-authorized frontend-alignment backlog (2026-12-11); mobile `79b8e5e`: `app/(auth)/complete-account.tsx; app/(tabs)/store.tsx; convex/users.ts`; [initiative](../frontend-alignment/README.md).
 - **Priority:** P1 — full mobile parity
-- **Implementation:** Not started. Cross-repository mobile edits require the mobile repository's own contribution rules and write authorization/environment.
+- **Implementation:** Backend implementation and verification are complete on `codex/ap-0058-mobile-seller-store`; awaiting the user's commit-by-commit review. The feature remains opt-in and the mobile repository was not modified. Review corrections gate mobile seller offer creation on both legacy aliases and align nullable StoreWrite fields with the runtime. A PostgreSQL and WebFlux regression now covers seller onboarding with an unavailable store, canonical session refresh and denial through both offer aliases.
 
 ## Description
 
@@ -14,7 +14,7 @@ As a seller, configure my store; as a buyer, inspect its public details and avai
 
 ## Dependencies and boundaries
 
-AP-0057 is complete. Ready for separately authorized store implementation. Reuse profile step/store step flags, audited owner-row updates and canonical role refresh; do not mark seller onboarding complete without validated store data.
+AP-0057 is complete. Reuse profile step/store step flags, audited owner-row updates and canonical role refresh; do not mark seller onboarding complete without validated store data.
 The initiative [decision register](../frontend-alignment/decisions.md) also applies. References to later integration hooks do not waive their release dependency: no affected production write path is enabled before the combined invariant is verified. API names in planning are provisional until AP-0054; reuse existing domain services and completed architecture work.
 
 ## Acceptance Criteria

@@ -13,7 +13,7 @@ Use canonical server-derived identities, Java/WebFlux domain services, PostgreSQ
 
 - [AP-0056 Connect mobile sign-in to canonical backend identity](../tickets/AP-0056-verified-mobile-identity.md): Done; Java21 unit/PostgreSQL/full verification and coverage passed.
 - [AP-0057 Support profile onboarding and language settings](../tickets/AP-0057-mobile-profile-onboarding.md): Done; Java21 unit/PostgreSQL/full verification passed.
-- [AP-0058 Support seller store setup and public store views](../tickets/AP-0058-mobile-seller-store.md): Ready; not started.
+- [AP-0058 Support seller store setup and public store views](../tickets/AP-0058-mobile-seller-store.md): In Progress; implementation and verification underway.
 
 ## Feature acceptance
 

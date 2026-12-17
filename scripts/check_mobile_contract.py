@@ -123,7 +123,10 @@ def main():
         for method, operation in methods.items():
             count += 1
             profile_implemented = (path, method) in {('/api/v1/mobile/me', 'get'), ('/api/v1/mobile/me/profile', 'patch'), ('/api/v1/mobile/me/language', 'patch')}
-            expected_status = 'IMPLEMENTED_AP0057_OPT_IN' if profile_implemented else ('IMPLEMENTED_AP0056_OPT_IN' if path == '/auth/mobile/exchange' else 'TARGET_ONLY')
+            store_implemented = path in {'/api/v1/mobile/me/store', '/api/v1/mobile/stores/{sellerPublicId}'}
+            expected_status = ('IMPLEMENTED_AP0058_OPT_IN' if store_implemented else
+                               'IMPLEMENTED_AP0057_OPT_IN' if profile_implemented else
+                               'IMPLEMENTED_AP0056_OPT_IN' if path == '/auth/mobile/exchange' else 'TARGET_ONLY')
             require(operation['x-implementation'] == expected_status, 'incorrect implementation status')
             require(bool(operation['security']), 'missing security')
             expected = set(re.findall(r'\{(\w+)\}', path))
