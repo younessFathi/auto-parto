@@ -418,18 +418,37 @@ class R2dbcNotificationRepositoryIT {
         var unavailable = org.mockito.Mockito.mock(auto.parto.service.notification.NotificationPreferenceFilter.class);
         org.mockito.Mockito.when(unavailable.canSend(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString()))
                 .thenReturn(reactor.core.publisher.Mono.error(new IllegalStateException("unavailable")));
-        var failingStore = new auto.parto.service.notification.HybridNotificationStore(redis, provider, new com.fasterxml.jackson.databind.ObjectMapper(), unavailable);
+        // Make the initial claim due independently of clock skew between PostgreSQL and the test JVM.
+        var dueRepository = new R2dbcNotificationRepository(databaseClient, transactions) {
+            @Override public Mono<NotificationRecord> enqueue(UUID recipient, String type, String payload) {
+                return super.enqueue(recipient, type, payload).flatMap(record -> databaseClient
+                        .sql("UPDATE notifications SET next_attempt_at = :due WHERE public_id = :id")
+                        .bind("due", Instant.EPOCH).bind("id", record.publicId()).fetch().rowsUpdated()
+                        .thenReturn(record));
+            }
+        };
+        var dueProvider = new org.springframework.beans.factory.ObjectProvider<NotificationRepository>() {
+            public NotificationRepository getObject(Object... args) { return dueRepository; }
+            public NotificationRepository getIfAvailable() { return dueRepository; }
+            public NotificationRepository getIfUnique() { return dueRepository; }
+        };
+        var failingStore = new auto.parto.service.notification.HybridNotificationStore(redis, dueProvider, new com.fasterxml.jackson.databind.ObjectMapper(), unavailable);
         var pending = new auto.parto.service.notification.ResilientNotificationService(breaker, sse, failingStore)
                 .deliverDirect(new auto.parto.dto.NotificationRequest("safe-5", owner.toString(), request.type(), "safe", 5L)).block();
         assertThat(pending.persisted()).isTrue();
         assertThat(pending.delivered()).isFalse();
         assertThat(pending.suppressed()).isFalse();
+        assertThat(databaseClient.sql("SELECT attempt_count FROM notifications WHERE public_id = :id")
+                .bind("id", pending.publicId()).map((r, m) -> r.get("attempt_count", Integer.class)).one().block()).isEqualTo(1);
         assertThat(repository.findPendingForRecipient(owner, 100).collectList().block()).extracting(NotificationRecord::publicId).containsExactly(pending.publicId());
         var retryWorker = new auto.parto.service.notification.ResilientPendingNotificationService(failingStore, sse, breaker);
         for (int attempt = 0; attempt < 2; attempt++) {
-            databaseClient.sql("UPDATE notifications SET next_attempt_at = CURRENT_TIMESTAMP WHERE public_id = :id")
-                    .bind("id", pending.publicId()).fetch().rowsUpdated().block();
+            databaseClient.sql("UPDATE notifications SET next_attempt_at = :due WHERE public_id = :id")
+                    .bind("due", Instant.EPOCH).bind("id", pending.publicId()).fetch().rowsUpdated().block();
             assertThat(retryWorker.deliverPendingOnConnect(owner.toString()).block()).isZero();
+            assertThat(databaseClient.sql("SELECT attempt_count FROM notifications WHERE public_id = :id")
+                    .bind("id", pending.publicId()).map((r, m) -> r.get("attempt_count", Integer.class)).one().block())
+                    .isEqualTo(attempt + 2);
         }
         assertThat(databaseClient.sql("SELECT status FROM notifications WHERE public_id = :id")
                 .bind("id", pending.publicId()).map((r,m) -> r.get("status", String.class)).one().block()).isEqualTo("EXHAUSTED");

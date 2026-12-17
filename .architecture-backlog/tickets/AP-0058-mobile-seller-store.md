@@ -6,7 +6,7 @@
 - **Linked Tickets:** [AP-0057](AP-0057-mobile-profile-onboarding.md)
 - **Source:** User-authorized frontend-alignment backlog (2026-12-11); mobile `79b8e5e`: `app/(auth)/complete-account.tsx; app/(tabs)/store.tsx; convex/users.ts`; [initiative](../frontend-alignment/README.md).
 - **Priority:** P1 — full mobile parity
-- **Implementation:** Backend implementation and verification are complete on `codex/ap-0058-mobile-seller-store`; awaiting the user's commit-by-commit review. The feature remains opt-in and the mobile repository was not modified. Review corrections gate mobile seller offer creation on both legacy aliases and align nullable StoreWrite fields with the runtime.
+- **Implementation:** Backend implementation and verification are complete on `codex/ap-0058-mobile-seller-store`; awaiting the user's commit-by-commit review. The feature remains opt-in and the mobile repository was not modified. Review corrections gate mobile seller offer creation on both legacy aliases and align nullable StoreWrite fields with the runtime. A PostgreSQL and WebFlux regression now covers seller onboarding with an unavailable store, canonical session refresh and denial through both offer aliases.
 
 ## Description
 
